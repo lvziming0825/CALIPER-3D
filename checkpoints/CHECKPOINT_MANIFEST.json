@@ -1,0 +1,76 @@
+{
+  "model_family": "CALIPER (In-Situ Enamel-Calibrated Differentiable Weingarten Level-Set PDE)",
+  "refinement_head_trainable_parameters": 134186,
+  "refinement_head_float32_kb": 536.7,
+  "supported_clinical_modes": [
+    "Mode 1: Standalone Unimodal CBCT-Only (0% IOS, crown-air self-calibration)",
+    "Mode 2: Bimodal CBCT + Pre-Operative IOS (DEJ-exterior optical enamel calibration + 3D Voronoi-CBCT de-webbing)"
+  ],
+  "release_policy": "To protect core algorithmic and trained parameter IP during peer review, raw .pt weight tensors are withheld during review and cryptographically fingerprinted below (SHA-256). Full .pt weights will be published to this directory immediately upon manuscript acceptance.",
+  "lopo_checkpoints_sha256": [
+    {
+      "checkpoint_id": "caliper_v1_lopo_fold_01",
+      "held_out_fold": "Fold_01",
+      "trainable_parameters": 134186,
+      "float32_weight_footprint_kb": 536.7,
+      "sha256_integrity_digest": "4d2376f854d6b204a9bc0b1d54d0d0ecdf69a1f5554aacf1425ec6e2cd19dc6c",
+      "release_status": "Scheduled for public release upon manuscript acceptance"
+    },
+    {
+      "checkpoint_id": "caliper_v1_lopo_fold_02",
+      "held_out_fold": "Fold_02",
+      "trainable_parameters": 134186,
+      "float32_weight_footprint_kb": 536.7,
+      "sha256_integrity_digest": "a0f731bc99f86f565fc0d42a5d3560145b5c7055aea982b3b9755424296f4147",
+      "release_status": "Scheduled for public release upon manuscript acceptance"
+    },
+    {
+      "checkpoint_id": "caliper_v1_lopo_fold_03",
+      "held_out_fold": "Fold_03",
+      "trainable_parameters": 134186,
+      "float32_weight_footprint_kb": 536.7,
+      "sha256_integrity_digest": "70bcfabb624335d49ddf46a8c2929dfb9d9986ea84106b4a27a3a4f4b37d00c4",
+      "release_status": "Scheduled for public release upon manuscript acceptance"
+    },
+    {
+      "checkpoint_id": "caliper_v1_lopo_fold_04",
+      "held_out_fold": "Fold_04",
+      "trainable_parameters": 134186,
+      "float32_weight_footprint_kb": 536.7,
+      "sha256_integrity_digest": "df8ebafc6cdc1a4125eccc065ed2c590100403178bd34f796e75a71fc59ce1bd",
+      "release_status": "Scheduled for public release upon manuscript acceptance"
+    },
+    {
+      "checkpoint_id": "caliper_v1_lopo_fold_05",
+      "held_out_fold": "Fold_05",
+      "trainable_parameters": 134186,
+      "float32_weight_footprint_kb": 536.7,
+      "sha256_integrity_digest": "b442a00bead5c8e4f0f92734b8c33452b2fce548c4fcf4f39b406f7c6ecf14dd",
+      "release_status": "Scheduled for public release upon manuscript acceptance"
+    },
+    {
+      "checkpoint_id": "caliper_v1_lopo_fold_06",
+      "held_out_fold": "Fold_06",
+      "trainable_parameters": 134186,
+      "float32_weight_footprint_kb": 536.7,
+      "sha256_integrity_digest": "50e8eccbecd662749eee5d94e2b9aefdb09da45e5e9ec09636f3245725a83838",
+      "release_status": "Scheduled for public release upon manuscript acceptance"
+    },
+    {
+      "checkpoint_id": "caliper_v1_lopo_fold_07",
+      "held_out_fold": "Fold_07",
+      "trainable_parameters": 134186,
+      "float32_weight_footprint_kb": 536.7,
+      "sha256_integrity_digest": "5ce6291aba61de6f24de649a7b6d09992edee7c1b0d6edce5f8711a731ac8f2a",
+      "release_status": "Scheduled for public release upon manuscript acceptance"
+    },
+    {
+      "checkpoint_id": "caliper_v1_lopo_fold_08",
+      "held_out_fold": "Fold_08",
+      "trainable_parameters": 134186,
+      "float32_weight_footprint_kb": 536.7,
+      "sha256_integrity_digest": "00c6aca45d3f92b7672e7ff0ebe99a083efde9bea44a1487ccf16e63db4d716d",
+      "release_status": "Scheduled for public release upon manuscript acceptance"
+    }
+  ]
+}

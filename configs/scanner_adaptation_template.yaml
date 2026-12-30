@@ -1,0 +1,20 @@
+# CALIPER-3D Clinical Reconstruction & Zero-Extraction Local Scanner Adaptation Configuration Schema
+# Note: Core differentiable Weingarten ray-PDE solver & adaptation kernels will be released upon manuscript acceptance.
+
+scanner_profile:
+  cbct_vendor: "Custom_CBCT_Unit"
+  nominal_voxel_spacing_mm: 0.25
+  tube_voltage_kvp: 100
+  ios_scanner_optional: "iTero / 3Shape / Medit / None"
+
+inference:
+  mode: "cbct_only"              # Options: 'cbct_only' (0% IOS) | 'cbct_plus_ios' (optional bimodal upgrade)
+  coarse_localizer: "toothfairy3" # Any 3D whole-arch FDI label map (.nii.gz)
+  export_watertight_stl: true     # Fourth-order biharmonic C1 2-manifold binary .STL output
+  device: "cuda:0"               # +198 ms/tooth on desktop GPU (1.36 GB peak VRAM) or 'cpu' (+2.97 s/tooth)
+
+local_scanner_adaptation:
+  pathway: "self_supervised_profile"  # Options: 'phantom_spectral_calibration' | 'self_supervised_profile'
+  base_checkpoint: "checkpoints/caliper_v1_general.pt"
+  unlabeled_scan_dir: "./local_target_scans/"
+  output_adapted_checkpoint: "./checkpoints/caliper_local_adapted.pt"

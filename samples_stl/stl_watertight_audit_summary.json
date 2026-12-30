@@ -1,0 +1,12 @@
+{
+  "schema_version": "v4_caliper3d_dual_mode_cbct_only_and_plus_ios_watertight",
+  "total_stl_files_audited": 454,
+  "benchmarked_26_caliper_cbct_only_watertight": "26/26",
+  "benchmarked_26_caliper_plus_ios_watertight": "26/26",
+  "full_dentition_28_caliper_cbct_only_watertight": "Subj_0008: 28/28 | Subj_0001: 28/28",
+  "full_dentition_28_caliper_plus_ios_watertight": "Subj_0008: 28/28 | Subj_0001: 28/28",
+  "open_boundary_edges_across_all_454_meshes": 0,
+  "nonmanifold_edges_across_all_454_meshes": 0,
+  "coordinate_unit": "millimeter (DICOM-LPS physical frame)",
+  "phi_header_sanitized": true
+}
