@@ -3,267 +3,925 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CALIPER-3D · Interactive Watertight .STL Dental Reconstruction &amp; Sub-Voxel Metrology Workstation</title>
+<title>CALIPER-3D · Studio — Quality-Ranked 8-Subject Watertight 2-Manifold Reconstruction &amp; Sub-Voxel Metrology Console</title>
 <style>
   :root {
-    --bg: #0b101b;
-    --panel: #121a2d;
-    --panel-border: #22304d;
-    --accent: #38bdf8;
-    --accent-emerald: #10b981;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
+    --bg-app: #0d0e11;
+    --bg-panel: #131519;
+    --bg-card: #181b20;
+    --bg-elevated: #20242b;
+    --border-hairline: rgba(255, 255, 255, 0.075);
+    --border-focus: rgba(214, 184, 138, 0.48);
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-gold: #d6b88a;
+    --accent-gold-soft: rgba(214, 184, 138, 0.14);
+    --accent-pearl: #f8fafc;
+    --status-ok: #7bc4a4;
+    --accent-ice: #8fb8d8;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--bg-app);
+    color: var(--text-primary);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Top Architectural Studio Masthead (001.M1 Style) */
   header {
-    background: linear-gradient(90deg, #0f172a 0%, #16244f 60%, #0f172a 100%);
-    border-bottom: 1px solid var(--panel-border);
-    padding: 8px 18px; display: flex; align-items: center; justify-content: space-between;
+    height: 52px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-shrink: 0;
   }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand-badge {
-    background: linear-gradient(135deg, #0284c7, #10b981); color: #fff;
-    font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.6px;
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
   }
-  .brand-title { font-size: 15px; font-weight: 700; color: #f8fafc; }
-  .brand-sub { font-size: 11.2px; color: var(--muted); }
-  .tabs { display: flex; gap: 7px; align-items: center; }
-  .tab-btn {
-    background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
-    padding: 6.5px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s;
+
+  .brand-mark {
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold);
+    border: 1px solid rgba(214, 184, 138, 0.34);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.10em;
+    padding: 4px 9px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
-  .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; box-shadow: 0 0 12px rgba(56,189,248,0.28); }
-  .scale-toggle {
-    background: #0f172a; color: #6ee7b7; border: 1px solid #059669;
-    padding: 6px 11px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+
+  .brand-text .t-main {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .workspace { flex: 1; display: none; overflow: hidden; position: relative; }
-  .workspace.active { display: flex; }
-  .sidebar {
-    width: 342px; background: var(--panel); border-right: 1px solid var(--panel-border);
-    padding: 11px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto;
+
+  .brand-text .t-sub {
+    font-size: 10.4px;
+    color: var(--text-muted);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
   }
-  .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 9px 11px; }
-  .card h3 { font-size: 11.2px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); margin-bottom: 6px; }
-  .ctrl-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; font-size: 11.4px; color: #cbd5e1; }
-  .ctrl-row label { display: flex; justify-content: space-between; }
-  input[type=range] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
-  select, button.ctrl-btn {
-    width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #334155;
-    padding: 5.5px 7px; border-radius: 6px; font-size: 11.3px; font-weight: 600; cursor: pointer;
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
   }
-  button.ctrl-btn:hover { border-color: #38bdf8; }
-  button.ctrl-btn.on { background: #065f46; border-color: #10b981; color: #ecfdf5; }
-  button.ctrl-btn.on-blue { background: #0c4a6e; border-color: #38bdf8; color: #f0f9ff; }
-  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-  .btn-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
-  .viewport-wrap { flex: 1; display: flex; flex-direction: column; position: relative; background: radial-gradient(circle at 50% 42%, #17223b 0%, #090d16 88%); }
-  .split-host { flex: 1; display: flex; gap: 2px; background: #1e293b; position: relative; overflow: hidden; }
-  .vp-pane { flex: 1; position: relative; overflow: hidden; background: radial-gradient(circle at 50% 42%, #17223b 0%, #090d16 88%); }
-  canvas.gl-full { width: 100%; height: 100%; display: block; cursor: grab; position: relative; z-index: 1; }
-  canvas.gl-full:active { cursor: grabbing; }
-  canvas.hud-ov {
-    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--bg-app);
+    border: 1px solid var(--border-hairline);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
   }
-  .vp-badge {
-    position: absolute; top: 9px; left: 11px; z-index: 3; pointer-events: none;
-    background: rgba(15,23,42,0.88); border: 1px solid #334155; border-radius: 7px; padding: 4.5px 9px;
+
+  .seg-btn {
+    background: transparent;
+    color: var(--text-secondary);
+    border: none;
+    padding: 5px 11px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
   }
-  .vp-badge .t1 { font-size: 12.2px; font-weight: 700; color: #f8fafc; }
-  .vp-badge .t2 { font-size: 10.8px; color: #7dd3fc; margin-top: 1px; }
-  .odontogram {
-    background: rgba(15, 23, 42, 0.94); border-top: 1px solid var(--panel-border);
-    padding: 7px 14px; display: flex; flex-direction: column; gap: 4px; align-items: center;
+
+  .seg-btn:hover { color: var(--text-primary); }
+  .seg-btn.active {
+    background: var(--bg-elevated);
+    color: var(--accent-gold);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.35);
   }
-  .arch-row { display: flex; gap: 4px; align-items: center; }
-  .fdi-pill {
-    width: 31px; height: 23px; border-radius: 5px; border: 1px solid #334155; background: #1e293b;
-    color: #e2e8f0; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;
+
+  select.studio-select, button.studio-pill {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-hairline);
+    padding: 5.5px 11px;
+    border-radius: 7px;
+    font-size: 11.1px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease;
+    outline: none;
   }
-  .fdi-pill.sel { background: #0284c7; border-color: #7dd3fc; color: #fff; }
-  .fdi-pill[data-grp="incisor"] { border-bottom: 3px solid #38bdf8; }
-  .fdi-pill[data-grp="canine"] { border-bottom: 3px solid #f59e0b; }
-  .fdi-pill[data-grp="premolar"] { border-bottom: 3px solid #10b981; }
-  .fdi-pill[data-grp="molar"] { border-bottom: 3px solid #a855f7; }
-  .arena-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  .arena-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: #1e293b; min-height: 0; }
-  .arena-cell { position: relative; background: radial-gradient(circle at 50% 45%, #162036 0%, #090d16 90%); overflow: hidden; }
-  .arena-cell.cal-cb-border { box-shadow: inset 0 0 0 1.5px rgba(56,189,248,0.45); }
-  .arena-cell.cal-ios-border { box-shadow: inset 0 0 0 1.5px rgba(16,185,129,0.55); }
-  .telemetry-dock {
-    background: #0d1424; border-top: 1px solid var(--panel-border); padding: 7px 14px;
-    display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; align-items: center;
+
+  select.studio-select {
+    max-width: 385px;
+    border-color: rgba(214, 184, 138, 0.26);
   }
-  .tele-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-  .tele-table th { text-align: left; color: #94a3b8; padding: 3px 6px; border-bottom: 1px solid #23314f; font-weight: 600; }
-  .tele-table td { padding: 3.2px 6px; border-bottom: 1px dashed #1e293b; color: #e2e8f0; }
-  .tele-table tr.hl-cal-cb td { color: #7dd3fc; font-weight: 700; background: rgba(56,189,248,0.08); }
-  .tele-table tr.hl-cal-ios td { color: #6ee7b7; font-weight: 700; background: rgba(16,185,129,0.09); }
-  .cbar-box { margin-top: 4px; padding: 7px; background: #090d16; border-radius: 6px; border: 1px solid #1e293b; }
+
+  select.studio-select:hover, button.studio-pill:hover {
+    border-color: rgba(214, 184, 138, 0.48);
+  }
+
+  button.studio-pill.on {
+    background: var(--accent-gold-soft);
+    border-color: var(--border-focus);
+    color: var(--accent-gold);
+  }
+
+  /* Main 3-Column Studio Workspace */
+  .studio-body {
+    flex: 1;
+    display: none;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .studio-body.active {
+    display: flex;
+  }
+
+  .inspector-left {
+    width: 326px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-hairline);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .inspector-right {
+    width: 316px;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border-hairline);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .panel-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    padding: 11px 12px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+  }
+
+  .card-title {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-secondary);
+  }
+
+  .mini-action {
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-hairline);
+    padding: 2.5px 8px;
+    border-radius: 5px;
+    font-size: 10.2px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .mini-action:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.22); }
+
+  /* 2D Occlusal & Explosion Gimbal Pad */
+  .gimbal-layout {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  canvas#joyPad {
+    width: 124px;
+    height: 124px;
+    border-radius: 8px;
+    background: #101216;
+    border: 1px solid var(--border-hairline);
+    cursor: crosshair;
+    flex-shrink: 0;
+  }
+
+  .preset-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  button.action-btn {
+    width: 100%;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-hairline);
+    padding: 5.5px 6px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  button.action-btn:hover {
+    color: var(--text-primary);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  button.action-btn.active {
+    background: var(--accent-gold-soft);
+    border-color: var(--border-focus);
+    color: var(--accent-gold);
+  }
+
+  button.action-btn.active-ok {
+    background: rgba(123, 196, 164, 0.13);
+    border-color: rgba(123, 196, 164, 0.45);
+    color: var(--status-ok);
+  }
+
+  /* Custom Studio Sliders */
+  .slider-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .ctrl-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ctrl-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 10.9px;
+    color: var(--text-secondary);
+  }
+
+  .ctrl-label .num {
+    font-variant-numeric: tabular-nums;
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 10.4px;
+    color: var(--text-primary);
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 3px;
+    background: #282c35;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent-pearl);
+    border: 2px solid #14161a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.28);
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    background: var(--accent-gold);
+  }
+
+  /* Center 3D Viewport Stage */
+  .stage-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+    background: radial-gradient(circle at 50% 44%, #20232a 0%, #121418 68%, #0c0d10 100%);
+  }
+
+  .split-stage {
+    flex: 1;
+    display: flex;
+    gap: 1px;
+    background: var(--border-hairline);
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .canvas-host {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 44%, #20232a 0%, #121418 68%, #0c0d10 100%);
+  }
+
+  canvas.gl-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  canvas.gl-canvas:active { cursor: grabbing; }
+
+  canvas.hud-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .stage-badge {
+    position: absolute;
+    top: 13px;
+    left: 15px;
+    z-index: 3;
+    pointer-events: none;
+    background: rgba(19, 21, 25, 0.80);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 6.5px 11px;
+  }
+
+  .stage-badge .b-title {
+    font-size: 11.8px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .stage-badge .b-sub {
+    font-size: 10.3px;
+    color: var(--accent-gold);
+    margin-top: 2px;
+  }
+
+  .camera-dock {
+    position: absolute;
+    top: 13px;
+    right: 15px;
+    z-index: 4;
+    display: flex;
+    gap: 4px;
+    background: rgba(19, 21, 25, 0.78);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .cam-btn {
+    background: transparent;
+    color: var(--text-secondary);
+    border: none;
+    padding: 4.5px 8.5px;
+    border-radius: 5px;
+    font-size: 10.4px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .cam-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+
+  .loading-toast {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    background: rgba(20, 22, 27, 0.94);
+    border: 1px solid var(--border-focus);
+    color: var(--accent-gold);
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    display: none;
+  }
+
+  /* Bottom 28-FDI Odontogram Bar */
+  .odontogram-bar {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-hairline);
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .odo-caption {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    display: flex;
+    gap: 18px;
+  }
+
+  .odo-arch {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .odo-midline {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.16);
+    margin: 0 5px;
+  }
+
+  .tooth-chip {
+    width: 30px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 10.3px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .tooth-chip:hover {
+    color: var(--text-primary);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .tooth-chip[data-grp="incisor"]  { border-bottom: 2px solid rgba(194, 217, 235, 0.55); }
+  .tooth-chip[data-grp="canine"]   { border-bottom: 2px solid rgba(224, 194, 143, 0.65); }
+  .tooth-chip[data-grp="premolar"] { border-bottom: 2px solid rgba(163, 212, 191, 0.60); }
+  .tooth-chip[data-grp="molar"]    { border-bottom: 2px solid rgba(199, 181, 224, 0.58); }
+
+  .tooth-chip.selected {
+    background: var(--accent-gold-soft);
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+  }
+
+  /* Telemetry Key-Value Table */
+  .tele-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3.4px 0;
+    font-size: 10.9px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.035);
+  }
+  .tele-row:last-child { border-bottom: none; }
+  .tele-row .k { color: var(--text-muted); }
+  .tele-row .v {
+    font-variant-numeric: tabular-nums;
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 10.6px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .callout-box {
+    margin-top: 8px;
+    background: rgba(123, 196, 164, 0.07);
+    border: 1px solid rgba(123, 196, 164, 0.22);
+    border-radius: 7px;
+    padding: 7px 9px;
+  }
+  .callout-box .c-lbl {
+    font-size: 9.6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--status-ok);
+    font-weight: 600;
+  }
+  .callout-box .c-val {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 3px;
+    font-size: 10.6px;
+    color: var(--text-secondary);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+
+  /* Tab 2: 6-Way Ex-Vivo Metrology Arena in 001.M1 Studio Palette */
+  .arena-stage { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .arena-grid {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 1px; background: var(--border-hairline); min-height: 0;
+  }
+  .arena-cell {
+    position: relative;
+    background: radial-gradient(circle at 50% 45%, #20232a 0%, #121418 72%, #0c0d10 100%);
+    overflow: hidden;
+  }
+  .arena-cell.cal-cb-ring { box-shadow: inset 0 0 0 1px rgba(143, 184, 216, 0.38); }
+  .arena-cell.cal-ios-ring { box-shadow: inset 0 0 0 1.2px rgba(214, 184, 138, 0.55); }
+
+  .arena-dock {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-hairline);
+    padding: 8px 14px;
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .tele-table { width: 100%; border-collapse: collapse; font-size: 10.8px; }
+  .tele-table th {
+    text-align: left; color: var(--text-muted); padding: 3px 6px;
+    border-bottom: 1px solid var(--border-hairline); font-weight: 600; font-size: 10.1px; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .tele-table td {
+    padding: 3.2px 6px; border-bottom: 1px solid rgba(255,255,255,0.035);
+    color: var(--text-secondary); font-variant-numeric: tabular-nums; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10.5px;
+  }
+  .tele-table td:first-child { font-family: 'Inter', sans-serif; color: var(--text-primary); }
+  .tele-table tr.hl-cal-cb td { color: var(--accent-ice); background: rgba(143, 184, 216, 0.07); }
+  .tele-table tr.hl-cal-ios td { color: var(--accent-gold); font-weight: 600; background: var(--accent-gold-soft); }
+
+  .cbar-box { margin-top: 6px; padding: 8px; background: #101216; border-radius: 7px; border: 1px solid var(--border-hairline); }
   .cbar-grad {
-    height: 11px; border-radius: 4px;
+    height: 10px; border-radius: 3px;
     background: linear-gradient(90deg, #0a3d91 0%, #1d6fd8 16%, #5aa9f5 30%, #cbe3fa 41%, #faf8f1 50%, #f9ece2 59%, #f2b087 72%, #dc6843 86%, #a62626 100%);
   }
-  .cbar-ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: #cbd5e1; margin-top: 3px; }
-  .metric-kv { display: flex; justify-content: space-between; font-size: 11.3px; padding: 2.3px 0; border-bottom: 1px dashed #1e293b; }
-  .metric-kv span:last-child { font-weight: 700; color: #38bdf8; }
+  .cbar-ticks { display: flex; justify-content: space-between; font-size: 9.8px; color: var(--text-secondary); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
   .dropzone {
-    border: 2px dashed #38bdf8; border-radius: 10px; padding: 16px 10px; text-align: center;
-    background: rgba(2,132,199,0.08); color: #bae6fd; font-size: 11.5px; cursor: pointer;
+    border: 1px dashed var(--border-focus);
+    border-radius: 9px;
+    padding: 16px 11px;
+    text-align: center;
+    background: rgba(214, 184, 138, 0.05);
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .dropzone:hover { background: var(--accent-gold-soft); color: var(--text-primary); }
+
+  /* Semi-Transparent Frosted-Glass Hover Tooltip Card (v3) */
+  .studio-tooltip {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    max-width: 332px;
+    background: rgba(16, 18, 23, 0.78);
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    border: 1px solid rgba(214, 184, 138, 0.40);
+    border-radius: 9px;
+    padding: 8.5px 11.5px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.13s ease, transform 0.13s ease;
+  }
+  .studio-tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .studio-tooltip .tt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .studio-tooltip .tt-title {
+    font-size: 11.1px;
+    font-weight: 600;
+    color: var(--accent-gold);
+    letter-spacing: 0.01em;
+  }
+  .studio-tooltip .tt-tag {
+    font-size: 9.4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent-ice);
+    background: rgba(143, 184, 216, 0.13);
+    border: 1px solid rgba(143, 184, 216, 0.28);
+    padding: 1px 5.5px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .studio-tooltip .tt-body {
+    font-size: 10.5px;
+    line-height: 1.46;
+    color: rgba(243, 244, 246, 0.90);
   }
 </style>
 </head>
 <body>
+<div id="studioHoverTip" class="studio-tooltip">
+  <div class="tt-head"><span class="tt-title" id="ttTitle"></span><span class="tt-tag" id="ttTag"></span></div>
+  <div class="tt-body" id="ttBody"></div>
+</div>
+
 <header>
   <div class="brand">
-    <span class="brand-badge">CALIPER-3D</span>
-    <div>
-      <div class="brand-title">Interactive 3D Watertight .STL Dental Reconstruction &amp; Sub-Voxel Metrology Workstation</div>
-      <div class="brand-sub">Unimodal CALIPER (CBCT-Only) &amp; Bimodal CALIPER (+Pre-Op IOS) · 100% Watertight 2-Manifold .STL (0 Open Edges) · +0.134M Params · +198 ms/Tooth GPU</div>
+    <span class="brand-mark">CALIPER-3D · STUDIO</span>
+    <div class="brand-text">
+      <div class="t-main">Watertight 2-Manifold Full-Dentition Reconstruction &amp; Sub-Voxel Physical Metrology Studio</div>
+      <div class="t-sub">Cohort-8 Full Dentitions (28 Teeth × 5 Models) · C∞ CEJ Enamel–Cementum Shader · 0 Open Edges · +0.134M Neural-PDE</div>
     </div>
   </div>
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('tab28', this)">1. Full-Dentition 28-Tooth .STL CAD</button>
-    <button class="tab-btn" onclick="switchTab('tabArena', this)">2. 6-Way &lt;21 µm Ex-Vivo Error Arena</button>
-    <button class="tab-btn" onclick="switchTab('tabSTL', this)">3. Local .STL File Inspector</button>
-    <button id="btnScaleMode" class="scale-toggle" onclick="cycleScaleMode()">Scale + 5mm Grid: ON</button>
+
+  <div class="toolbar">
+    <select id="selSubject" class="studio-select" data-tip-title="Cohort-8 Patient Dentition Selector" data-tip-tag="8 Clinical Cases" data-tip-body="Switch among all 8 Cohort-8 subjects (28 permanent teeth × 5 models per subject), ordered with cleanest full-arch reconstructions first." onchange="switchSubject(this.value)"></select>
+
+    <div class="seg-group">
+      <button id="tabBtn28" class="seg-btn active" data-tip-title="28-Tooth Full-Dentition CAD Studio" data-tip-tag="Workspace 1" data-tip-body="Inspect complete 28-tooth maxillary &amp; mandibular watertight .STL reconstructions, occlusal opening, radial explosion, and lockstep split views." onclick="switchWorkspace('ws28', this)">28-Tooth Dentition Studio</button>
+      <button id="tabBtnArena" class="seg-btn" data-tip-title="6-Way &lt;21 µm Ex-Vivo Metrology Arena" data-tip-tag="Workspace 2" data-tip-body="Compare 5 CBCT reconstruction models directly against zero-root-registered &lt;21 µm extracted human premolar ground truth with ±250 µm signed radial error heatmaps." onclick="switchWorkspace('wsArena', this)">6-Way &lt;21 µm Arena</button>
+      <button id="tabBtnStl" class="seg-btn" data-tip-title="Standalone Binary .STL CAD Inspector" data-tip-tag="Workspace 3" data-tip-body="Drag and drop any exported binary .STL file in DICOM-LPS millimeter coordinates to verify watertight triangle geometry and physical dimensions." onclick="switchWorkspace('wsStl', this)">.STL CAD Inspector</button>
+    </div>
+
+    <button id="btnScale" class="studio-pill on" data-tip-title="Zoom-Calibrated Physical Scale &amp; Grid" data-tip-tag="Metrology HUD" data-tip-body="Cycle orthographic physical millimeter scale bar and background studio grid (Scale &amp; Grid → Scale Bar Only → Off)." onclick="cycleScaleMode()">Scale &amp; Grid</button>
   </div>
 </header>
 
-<!-- TAB 1: 28-TOOTH FULL DENTITION (SUBJ_0008 PRIMARY + SUBJ_0001 + 5 MODELS INCLUDING CBCT-ONLY & +IOS) -->
-<div id="tab28" class="workspace active">
-  <div class="sidebar">
-    <div class="card">
-      <h3>Clinical Subject (28 Permanent Teeth)</h3>
-      <select id="sel28Subject" onchange="set28Subject(this.value)">
-        <option value="Subj_0008">Subject 08 · 28 Teeth (Bracket-Free Primary)</option>
-        <option value="Subj_0001">Subject 01 · 28 Teeth (Bracket-Free Fig. 1)</option>
-      </select>
-    </div>
-    <div class="card">
-      <h3>Reconstruction Mode &amp; Baseline Compare</h3>
-      <div class="btn-grid" style="margin-bottom:5px;">
-        <button id="btn28_caliper_cbct" class="ctrl-btn" onclick="set28Model('caliper_cbct')">CALIPER (CBCT-Only)</button>
-        <button id="btn28_caliper" class="ctrl-btn on" onclick="set28Model('caliper')">CALIPER (+Pre-Op IOS)</button>
+<!-- =========================================================================
+     WORKSPACE 1: 001.M1-STYLE 3-COLUMN 28-TOOTH FULL-DENTITION STUDIO
+     ========================================================================= -->
+<div id="ws28" class="studio-body active">
+  <!-- LEFT INSPECTOR: 2D OCCLUSAL GIMBAL + MODEL & SPLIT CONSOLE -->
+  <aside class="inspector-left">
+    <div class="panel-card">
+      <div class="card-head">
+        <span class="card-title">Occlusal &amp; Arch Kinematic Gimbal</span>
+        <button class="mini-action" data-tip-title="Reset Arch Kinematics &amp; Camera" data-tip-tag="Reset" data-tip-body="Restore default 2.4 mm occlusal separation, zero radial explosion, disabled section planes, and anterior 3D camera." onclick="reset28Kinematics()">Reset Bite</button>
       </div>
-      <div class="btn-grid3" style="margin-bottom:6px;">
-        <button id="btn28_tf3" class="ctrl-btn" onclick="set28Model('tf3')">ToothFairy3</button>
-        <button id="btn28_tf2" class="ctrl-btn" onclick="set28Model('tf2')">ToothFairy2</button>
-        <button id="btn28_dseg" class="ctrl-btn" onclick="set28Model('dseg')">DentalSeg.</button>
-      </div>
-      <div class="btn-grid3" style="margin-bottom:6px;">
-        <button id="btn28Single" class="ctrl-btn on" onclick="set28Split('single')">Single View</button>
-        <button id="btn28SplitModes" class="ctrl-btn" onclick="set28Split('cbct_vs_ios')">CBCT vs +IOS</button>
-        <button id="btn28SplitBase" class="ctrl-btn" onclick="set28Split('vs_base')">Split vs TF3</button>
-      </div>
-      <div class="btn-grid">
-        <button id="btn28Class" class="ctrl-btn on" onclick="set28Color('class')">Anatomical Class</button>
-        <button id="btn28Ivory" class="ctrl-btn" onclick="set28Color('ivory')">Watertight .STL Ivory</button>
+      <div class="gimbal-layout">
+        <canvas id="joyPad" width="124" height="124" data-tip-title="2D Kinematic Gimbal Pad" data-tip-tag="Interactive" data-tip-body="Drag vertically (Y) to open occlusal bite (0–18 mm); drag horizontally (X) to explode roots radially (0–9 mm). Double-click to reset."></canvas>
+        <div class="preset-grid">
+          <button class="action-btn" data-tip-title="Centric Occlusion (0 mm)" data-tip-tag="Pose" data-tip-body="Close upper and lower arches into natural centric occlusion (ΔY = 0.0 mm, ΔR = 0.0 mm)." onclick="apply28Preset('centric')">Centric Bite</button>
+          <button class="action-btn" data-tip-title="Open Bite 12 mm" data-tip-tag="Pose" data-tip-body="Separate maxillary and mandibular arches vertically by 12.0 mm to inspect occlusal cusp morphology." onclick="apply28Preset('open12')">Open 12 mm</button>
+          <button class="action-btn" data-tip-title="Radial Root &amp; Contact Explosion" data-tip-tag="Pose" data-tip-body="Displace all 28 teeth radially outward (+4.8 mm) to expose interproximal contact walls and multi-root furcations." onclick="apply28Preset('explode')">Explode Roots</button>
+          <button class="action-btn" data-tip-title="Isolate Selected Tooth" data-tip-tag="Focus" data-tip-body="Solo the currently selected FDI tooth (from the bottom odontogram bar) at high magnification." onclick="apply28Preset('solo')">Solo Tooth</button>
+          <button class="action-btn" data-tip-title="Maxillary Arch Only (FDI 11–27)" data-tip-tag="Arch" data-tip-body="Display only the 14 upper (maxillary) permanent teeth, exposing trifurcated molar roots." onclick="apply28Preset('upper')">Maxilla (14)</button>
+          <button class="action-btn" data-tip-title="Mandibular Arch Only (FDI 31–47)" data-tip-tag="Arch" data-tip-body="Display only the 14 lower (mandibular) permanent teeth." onclick="apply28Preset('lower')">Mandible (14)</button>
+          <button class="action-btn" data-tip-title="Complete Bimaxillary Dentition (28)" data-tip-tag="Arch" data-tip-body="Display all 28 maxillary and mandibular permanent teeth simultaneously." onclick="apply28Preset('both')">Full Arch (28)</button>
+          <button id="btnCinema" class="action-btn" data-tip-title="360° Continuous Turntable" data-tip-tag="Animation" data-tip-body="Toggle smooth continuous 360° azimuthal camera rotation across active viewports." onclick="toggleTurntable()">▶ Turntable</button>
+        </div>
       </div>
     </div>
-    <div class="card">
-      <h3>Interactive CAD Arch Kinematics</h3>
-      <div class="ctrl-row">
-        <label><span>Occlusal Bite Opening</span><span id="lblBite">2.5 mm</span></label>
-        <input type="range" id="rngBite" min="0" max="16" step="0.2" value="2.5" oninput="rebuild28Scene()" />
+
+    <div class="panel-card" style="flex:1; display:flex; flex-direction:column; gap:10px;">
+      <div class="card-head" style="margin-bottom:0;">
+        <span class="card-title">Reconstruction Engine &amp; Split View</span>
       </div>
-      <div class="ctrl-row">
-        <label><span>Interproximal Radial Explosion</span><span id="lblExplode">0.0 mm</span></label>
-        <input type="range" id="rngExplode" min="0" max="9" step="0.2" value="0.0" oninput="rebuild28Scene()" />
+
+      <div class="seg-group" style="width:100%;">
+        <button id="spSingle" class="seg-btn active" style="flex:1;" data-tip-title="Single Viewport Studio" data-tip-tag="View Mode" data-tip-body="Full-width single 3D viewport displaying whichever reconstruction model is selected below." onclick="set28Split('single')">Single Studio</button>
+        <button id="spModes" class="seg-btn" style="flex:1;" data-tip-title="Split View: CBCT-Only vs. +Pre-Op IOS" data-tip-tag="Input Modality" data-tip-body="Synchronized side-by-side comparison of our two CALIPER (+0.134M Neural-PDE) deployment modes: standalone unimodal CBCT-Only (left) vs. bimodal CBCT + Pre-Op IOS (right)." onclick="set28Split('cbct_vs_ios')">CBCT vs +IOS</button>
+        <button id="spBase" class="seg-btn" style="flex:1;" data-tip-title="Split View: CALIPER vs. External 3D CNN" data-tip-tag="Head-to-Head" data-tip-body="Synchronized side-by-side comparison between CALIPER (left) and the selected external 3D CNN baseline (ToothFairy3 / ToothFairy2 / DentalSegmentator, right)." onclick="set28Split('vs_base')">Split vs TF3</button>
       </div>
-      <div class="ctrl-row">
-        <label><span>Axial Clipping Cutaway</span><span id="lblClip28">Off</span></label>
-        <input type="range" id="rngClip28" min="-32" max="32" step="0.5" value="32" oninput="rebuild28Scene()" />
+
+      <div class="grid-2">
+        <button id="m28_caliper" class="action-btn active" data-tip-title="CALIPER + IOS (10-Step PDE + 0.134M Head)" data-tip-tag="Table II · Block II" data-tip-body="Both CALIPER buttons run our full trained Differentiable Weingarten PDE + 0.134M neural head. This bimodal mode uses Pre-Op CBCT + Pre-Op Optical IOS (de-webbing contacts &amp; optical PSF calibration: 152.8 µm Full ASSD, -19.1 µm radial bias)." onclick="set28Model('caliper')">CALIPER (+Pre-Op IOS)</button>
+        <button id="m28_caliper_cbct" class="action-btn" data-tip-title="CALIPER CBCT-Only (10-Step PDE + 0.134M Head)" data-tip-tag="Table II · Block I" data-tip-body="Same trained Differentiable Weingarten PDE + 0.134M neural head operating on standalone CBCT only (0% IOS — identical input to ToothFairy3/2). Self-calibrates PSF from CBCT crown–air steps, cutting root shrinkage by 2.9× (-28.0 µm vs -80.3 µm)." onclick="set28Model('caliper_cbct')">CALIPER (CBCT-Only)</button>
       </div>
-      <div class="btn-grid">
-        <button class="ctrl-btn" onclick="set28Jaw('both')">Both Arches (28)</button>
-        <button class="ctrl-btn" onclick="set28Jaw('solo')">Solo Selected FDI</button>
-        <button class="ctrl-btn" onclick="set28Jaw('upper')">Maxilla Only (14)</button>
-        <button class="ctrl-btn" onclick="set28Jaw('lower')">Mandible Only (14)</button>
+      <div class="grid-3">
+        <button id="m28_tf3" class="action-btn" data-tip-title="ToothFairy3 (ResEncUNet-L · 102.0M)" data-tip-tag="CBCT Baseline" data-tip-body="Official 102M-parameter 77-class 3D ResEncUNet-L pretrained on 532 CBCT scans with manual slice masks. Exhibits universal inward root shrinkage (-80.3 µm median, 26/26 shrunk) and apical shortening (-0.61 mm)." onclick="set28Model('tf3')">ToothFairy3</button>
+        <button id="m28_tf2" class="action-btn" data-tip-title="ToothFairy2 (3D nnU-Net · 31.2M)" data-tip-tag="CBCT Baseline" data-tip-body="Official 31.2M-parameter 42-class 3D nnU-Net pretrained on 480 CBCT scans with manual voxel masks. Exhibits -83.6 µm median inward root shrinkage across 26/26 premolars." onclick="set28Model('tf2')">ToothFairy2</button>
+        <button id="m28_dseg" class="action-btn" data-tip-title="DentalSegmentator (3D Slicer nnU-Net · 16.1M)" data-tip-tag="CBCT Baseline" data-tip-body="Clinical 3D Slicer nnU-Net trained on 470 CT/CBCT scans (semantic upper/lower tooth masks partitioned per tooth; 661.1 µm Root ASSD)." onclick="set28Model('dseg')">DentalSeg.</button>
+      </div>
+
+      <div style="height:1px; background:var(--border-hairline); margin:2px 0;"></div>
+
+      <div class="slider-stack">
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>Occlusal Bite Opening (ΔY)</span><span class="num" id="lblBite">2.4 mm</span></div>
+          <input type="range" id="rngBite" min="0" max="18" step="0.2" value="2.4" oninput="onSliderKinematics()" />
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>Interproximal Explosion (ΔR)</span><span class="num" id="lblExplode">0.0 mm</span></div>
+          <input type="range" id="rngExplode" min="0" max="9" step="0.2" value="0.0" oninput="onSliderKinematics()" />
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>Sagittal Section Plane (X)</span><span class="num" id="lblCutX">Off</span></div>
+          <input type="range" id="rngCutX" min="-36" max="38" step="0.5" value="38" oninput="rebuild28Scene()" />
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>Axial Root Section Plane (Y)</span><span class="num" id="lblCutY">Off</span></div>
+          <input type="range" id="rngCutY" min="-28" max="30" step="0.5" value="30" oninput="rebuild28Scene()" />
+        </div>
       </div>
     </div>
-    <div class="card">
-      <h3>Selected .STL Tooth CAD Telemetry</h3>
-      <div class="metric-kv"><span>Subject / FDI</span><span id="infFdi">Subj_0008 · FDI 14</span></div>
-      <div class="metric-kv"><span>Anatomical Class</span><span id="infCls">Maxillary 1st Premolar</span></div>
-      <div class="metric-kv"><span>Root Topology</span><span id="infRoot">2-Root / Grooved</span></div>
-      <div class="metric-kv"><span>CAD Bounding Box</span><span id="infDim">--</span></div>
-      <div class="metric-kv"><span>Enclosed Volume</span><span id="infVol">--</span></div>
-      <div class="metric-kv"><span>2-Manifold Watertight</span><span id="infWt" style="color:#10b981;">0 Open Edges · PASS</span></div>
-    </div>
-  </div>
-  <div class="viewport-wrap">
-    <div class="split-host">
-      <div class="vp-pane" id="pane28Main">
-        <canvas id="gl28" class="gl-full"></canvas>
-        <canvas id="hud28" class="hud-ov"></canvas>
-        <div class="vp-badge"><div class="t1" id="bdg28MainTitle">CALIPER (+Pre-Op IOS, +0.134M)</div><div class="t2" id="bdg28MainSub">Subject 08 · 28 Watertight 2-Manifold .STL Teeth</div></div>
+  </aside>
+
+  <!-- CENTER 3D STUDIO STAGE + FDI-28 ODONTOGRAM -->
+  <main class="stage-column">
+    <div class="split-stage">
+      <div class="canvas-host" id="pane28Left">
+        <canvas id="gl28" class="gl-canvas"></canvas>
+        <canvas id="hud28" class="hud-canvas"></canvas>
+        <div class="stage-badge">
+          <div class="b-title" id="ovTitle">Loading Quality-Ranked Cohort...</div>
+          <div class="b-sub" id="ovSub">CALIPER (+Pre-Op IOS, +0.134M) · 28/28 Watertight 2-Manifold .STL · 0 Open Edges</div>
+        </div>
       </div>
-      <div class="vp-pane" id="pane28Cmp" style="display:none;">
-        <canvas id="gl28Cmp" class="gl-full"></canvas>
-        <canvas id="hud28Cmp" class="hud-ov"></canvas>
-        <div class="vp-badge"><div class="t1" id="bdg28CmpTitle">ToothFairy3 (102M, CBCT-Only)</div><div class="t2" id="bdg28CmpSub">Synchronized Lockstep Camera &amp; Physical Scale</div></div>
+
+      <div class="canvas-host" id="pane28Right" style="display:none;">
+        <canvas id="gl28Cmp" class="gl-canvas"></canvas>
+        <canvas id="hud28Cmp" class="hud-canvas"></canvas>
+        <div class="stage-badge">
+          <div class="b-title" id="ovCmpTitle">ToothFairy3 (102M, CBCT-Only)</div>
+          <div class="b-sub" id="ovCmpSub">Synchronized Lockstep Orthographic Camera &amp; Physical Millimeter Scale</div>
+        </div>
+      </div>
+
+      <div class="camera-dock">
+        <button class="cam-btn" data-tip-title="Anterior Frontal View (0°)" data-tip-tag="Camera" data-tip-body="Standard orthodontic frontal camera aligned to the dental midline." onclick="set28Cam(0.0, 0.10, 36.5)">Anterior 0°</button>
+        <button class="cam-btn" data-tip-title="Right Oblique View (35°)" data-tip-tag="Camera" data-tip-body="35° right buccal oblique perspective for canine and premolar root inspection." onclick="set28Cam(0.62, 0.14, 36.5)">Right 35°</button>
+        <button class="cam-btn" data-tip-title="Lateral Sagittal Profile (90°)" data-tip-tag="Camera" data-tip-body="90° sagittal profile displaying molar furcations, root inclination, and overjet." onclick="set28Cam(1.52, 0.08, 35.0)">Profile 90°</button>
+        <button class="cam-btn" data-tip-title="Left Oblique View (35°)" data-tip-tag="Camera" data-tip-body="35° left buccal oblique perspective." onclick="set28Cam(-0.62, 0.14, 36.5)">Left 35°</button>
+        <button class="cam-btn" data-tip-title="Occlusal Table Top View" data-tip-tag="Camera" data-tip-body="Axial top-down occlusal view for arch form and interproximal contact inspection." onclick="set28Cam(0.0, 1.48, 36.0)">Occlusal Top</button>
+      </div>
+
+      <div id="loadingToast" class="loading-toast">Streaming 28-tooth watertight 2-manifold bundle...</div>
+    </div>
+
+    <div class="odontogram-bar">
+      <div class="odo-caption">
+        <span>FDI-28 Interactive Odontogram — Click any tooth to inspect · Double-click to solo</span>
+        <span>All 8 Subjects × 28 Teeth (224 / 224) Watertight 2-Manifold Verified (0 Open Edges)</span>
+      </div>
+      <div class="odo-arch" id="odoUpper"></div>
+      <div class="odo-arch" id="odoLower"></div>
+    </div>
+  </main>
+
+  <!-- RIGHT INSPECTOR: SHADER STUDIO + SUBJECT QUALITY TELEMETRY + TOOTH CAD INSPECTOR -->
+  <aside class="inspector-right">
+    <div class="panel-card">
+      <div class="card-head"><span class="card-title">Material &amp; Surface Shader Studio</span></div>
+      <div class="seg-group" style="width:100%; margin-bottom:9px;">
+        <button id="palNatural" class="seg-btn active" style="flex:1;" data-tip-title="C∞ CEJ Enamel &amp; Cementum Shader" data-tip-tag="Shader" data-tip-body="Physically shaded porcelain crown enamel smoothly transitioning across the cementoenamel junction (CEJ) into warm root cementum/dentin." onclick="setToothPalette('natural')">Enamel &amp; Dentin</button>
+        <button id="palClass" class="seg-btn" style="flex:1;" data-tip-title="Anatomical Tooth-Class Palette" data-tip-tag="Shader" data-tip-body="Color-codes incisors (ice slate), canines (champagne gold), premolars (sage celadon), and molars (muted lavender)." onclick="setToothPalette('class')">FDI Class</button>
+        <button id="palClay" class="seg-btn" style="flex:1;" data-tip-title="Monochrome Alabaster Metrology Clay" data-tip-tag="Shader" data-tip-body="Uniform matte alabaster clay shading for pure geometric curvature, root groove, and furcation inspection." onclick="setToothPalette('clay')">Alabaster</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button id="btnGhostRest" class="action-btn" data-tip-title="Translucent X-Ray Context Teeth" data-tip-tag="Visibility" data-tip-body="Render unselected neighboring teeth as semi-transparent X-ray ghosts so the selected tooth's subgingival roots stand out in situ." onclick="toggleGhostUnselected()">X-Ray Context: Off</button>
+        <button id="btnHiSelected" class="action-btn active" data-tip-title="Selected Tooth Rim Highlight" data-tip-tag="Focus" data-tip-body="Accentuate the currently selected FDI tooth with a subtle champagne-gold Fresnel rim glow." onclick="toggleGoldHighlight()">Gold Focus: On</button>
+      </div>
+
+      <div class="ctrl-item">
+        <div class="ctrl-label"><span>Context Teeth X-Ray Opacity</span><span class="num" id="lblGhostAlpha">0.24</span></div>
+        <input type="range" id="rngGhostAlpha" min="0.08" max="1.0" step="0.02" value="0.24" oninput="onGhostAlpha(this.value)" />
       </div>
     </div>
-    <div class="odontogram">
-      <div class="arch-row" id="odoUpper"></div>
-      <div class="arch-row" id="odoLower"></div>
+
+    <div class="panel-card">
+      <div class="card-head"><span class="card-title">Subject Physics &amp; LOPO Telemetry</span></div>
+      <div class="tele-row"><span class="k">Subject Cohort ID</span><span class="v" id="qSubj" style="color:var(--accent-gold);">--</span></div>
+      <div class="tele-row"><span class="k">CAD Mesh Integrity</span><span class="v" id="qRank">--</span></div>
+      <div class="tele-row"><span class="k">Held-Out Ex-Vivo ASSD</span><span class="v" id="qAssd">--</span></div>
+      <div class="tele-row"><span class="k">Root Radial |Bias|</span><span class="v" id="qBias">--</span></div>
+      <div class="tele-row"><span class="k">Stage-2 PSF FWHM* / R²</span><span class="v" id="qPsf">--</span></div>
+      <div class="tele-row"><span class="k">Mounted Dentition</span><span class="v" id="qCount">28 / 28 Teeth</span></div>
+      <div class="tele-row"><span class="k">2-Manifold Topology</span><span class="v" style="color:var(--status-ok);">0 Open Edges · PASS</span></div>
+
+      <div class="callout-box">
+        <div class="c-lbl">First-Principles Full-Arch Integrity</div>
+        <div class="c-val">
+          <span id="qProfile">Bracket-Free Natural Dentition</span>
+          <span style="font-family:Consolas,monospace; font-weight:700; color:var(--text-primary);">Watertight</span>
+        </div>
+      </div>
     </div>
-  </div>
+
+    <div class="panel-card">
+      <div class="card-head"><span class="card-title">Selected Tooth CAD Inspector</span></div>
+      <div class="tele-row"><span class="k">Selected Tooth</span><span class="v" id="tFdi" style="color:var(--accent-gold);">FDI 14</span></div>
+      <div class="tele-row"><span class="k">Anatomical Class</span><span class="v" id="tCls">--</span></div>
+      <div class="tele-row"><span class="k">Root Architecture</span><span class="v" id="tRoots">--</span></div>
+      <div class="tele-row"><span class="k">Solver Pathway</span><span class="v" id="tPath">--</span></div>
+      <div class="tele-row"><span class="k">Enclosed Volume</span><span class="v" id="tVol">--</span></div>
+      <div class="tele-row"><span class="k">CAD Bounding Box</span><span class="v" id="tDim">--</span></div>
+      <div class="tele-row"><span class="k">WebGL Mesh Faces</span><span class="v" id="tFaces">--</span></div>
+    </div>
+  </aside>
 </div>
 
-<!-- TAB 2: 6-WAY EX-VIVO METROLOGY ARENA (CBCT-ONLY + PLUS-IOS + 3 BASELINES + <21 UM TRUTH) -->
-<div id="tabArena" class="workspace">
-  <div class="sidebar">
-    <div class="card">
-      <h3>Benchmark Premolar (&lt;21 µm Truth)</h3>
-      <select id="selArenaTooth" onchange="loadArenaTooth(this.value)"></select>
+<!-- =========================================================================
+     WORKSPACE 2: 6-WAY <21 µm EX-VIVO SUB-VOXEL METROLOGY ARENA
+     ========================================================================= -->
+<div id="wsArena" class="studio-body">
+  <aside class="inspector-left">
+    <div class="panel-card">
+      <div class="card-head"><span class="card-title">Ex-Vivo Gold-Standard Tooth (&lt;21 µm)</span></div>
+      <select id="selArenaTooth" class="studio-select" style="width:100%; max-width:none;" onchange="loadArenaTooth(this.value)"></select>
     </div>
-    <div class="card">
-      <h3>Sub-Voxel Metrology Shader</h3>
-      <div class="btn-grid" style="margin-bottom:7px;">
-        <button id="btnArErr" class="ctrl-btn on" onclick="setArenaMode('error')">±250 µm (1-Voxel) Error</button>
-        <button id="btnArIvory" class="ctrl-btn" onclick="setArenaMode('ivory')">Watertight .STL Ivory</button>
+
+    <div class="panel-card">
+      <div class="card-head"><span class="card-title">Sub-Voxel Metrology Shader</span></div>
+      <div class="seg-group" style="width:100%;">
+        <button id="arShErr" class="seg-btn active" style="flex:1;" data-tip-title="Signed Sub-Voxel Radial Error (±250 µm)" data-tip-tag="Metrology" data-tip-body="Sapphire blue (< 0 µm) indicates inward root shrinkage relative to <21 µm ex-vivo truth; ivory (0 µm) indicates unbiased physical surface; terracotta (> 0 µm) indicates outward expansion." onclick="setArenaShader('error')">±250 µm Error</button>
+        <button id="arShNat" class="seg-btn" style="flex:1;" data-tip-title="Natural Enamel &amp; Cementum Shading" data-tip-tag="Shader" data-tip-body="Render all 6 synchronized viewports with anatomical CEJ enamel-to-dentin shading." onclick="setArenaShader('natural')">Enamel &amp; Dentin</button>
+        <button id="arShClay" class="seg-btn" style="flex:1;" data-tip-title="Alabaster Surface Shading" data-tip-tag="Shader" data-tip-body="Render all 6 synchronized viewports in neutral studio clay to compare pure 3D root and furcation geometry." onclick="setArenaShader('clay')">Alabaster</button>
       </div>
       <div class="cbar-box">
         <div class="cbar-grad"></div>
         <div class="cbar-ticks"><span>-250 µm (-1 Vox)</span><span>0 µm (Truth)</span><span>+250 µm (+1 Vox)</span></div>
       </div>
     </div>
-    <div class="card">
-      <h3>Synchronized Cross-Section &amp; Camera</h3>
-      <div class="ctrl-row">
-        <label><span>Axial Cross-Section Cut</span><span id="lblClipAr">Full Tooth</span></label>
+
+    <div class="panel-card">
+      <div class="card-head"><span class="card-title">Synchronized Section &amp; Camera</span></div>
+      <div class="ctrl-item" style="margin-bottom:10px;">
+        <div class="ctrl-label"><span>Axial Cross-Section Cut (Y)</span><span class="num" id="lblClipAr">Full Tooth</span></div>
         <input type="range" id="rngClipAr" min="-13" max="13" step="0.25" value="13" oninput="updateArenaClip()" />
       </div>
-      <div class="btn-grid">
-        <button class="ctrl-btn" onclick="resetArenaCam(0.38, 0.16)">Buccal-Mesial 3D</button>
-        <button class="ctrl-btn" onclick="resetArenaCam(3.52, 0.16)">Lingual-Distal 3D</button>
-        <button class="ctrl-btn" onclick="resetArenaCam(1.57, 0.05)">Proximal Furcation</button>
-        <button class="ctrl-btn" onclick="resetArenaCam(0.0, -1.48)">Apical Tip View</button>
+      <div class="grid-2">
+        <button class="action-btn" onclick="resetArenaCam(0.38, 0.16)">Buccal-Mesial 3D</button>
+        <button class="action-btn" onclick="resetArenaCam(3.52, 0.16)">Lingual-Distal 3D</button>
+        <button class="action-btn" onclick="resetArenaCam(1.57, 0.05)">Furcation Profile</button>
+        <button class="action-btn" onclick="resetArenaCam(0.0, -1.48)">Apical Tip View</button>
       </div>
     </div>
-    <div class="card">
-      <h3>Unimodal CBCT-Only vs. Bimodal +IOS</h3>
-      <p style="font-size:11.1px; color:#94a3b8; line-height:1.46;">
-        <b>1. Standalone CBCT-Only (`0%` IOS):</b> Both <b>CALIPER (CBCT-Only)</b> and all 3 CNNs see identical CBCT input. CALIPER cuts systematic root inward shrinkage by <b>3×</b> (<b>-28.0 µm</b> vs <b>-80.3 / -83.6 µm</b>, p = 7.45×10⁻⁷) and exports <b>100% watertight .STL</b> meshes.<br/>
-        <b>2. Optional +Pre-Op IOS Upgrade:</b> Anchors crown contacts &amp; local PSF, further refining full-tooth ASSD from <b>169.4 µm</b> to <b>152.8 µm</b> (radial bias <b>-19.1 µm</b>).
+
+    <div class="panel-card" style="flex:1;">
+      <div class="card-head"><span class="card-title">Physical De-Shrinkage Finding</span></div>
+      <p style="font-size:10.9px; color:var(--text-secondary); line-height:1.52;">
+        <b style="color:var(--text-primary);">1. Unimodal CBCT-Only (0% IOS):</b> Given identical CBCT input, <b style="color:var(--accent-ice);">CALIPER (CBCT-Only)</b> cuts systematic inward root shrinkage by <b style="color:var(--status-ok);">3×</b> (<b>-28.0 µm</b> vs <b>-80.3 / -83.6 µm</b>, p = 7.45×10⁻⁷) and outputs 100% watertight 2-manifold .STL meshes.<br/><br/>
+        <b style="color:var(--text-primary);">2. Bimodal +Pre-Op IOS Upgrade:</b> <b style="color:var(--accent-gold);">CALIPER (+Pre-Op IOS)</b> anchors free enamel &amp; directional PSF, achieving <b>152.8 µm</b> full-tooth ASSD and <b>-19.1 µm</b> radial bias.
       </p>
     </div>
-  </div>
-  <div class="arena-main">
+  </aside>
+
+  <div class="arena-stage">
     <div class="arena-grid">
-      <div class="arena-cell"><canvas id="glAr0" class="gl-full"></canvas><canvas id="hudAr0" class="hud-ov"></canvas><div class="vp-badge"><div class="t1" id="arName0"></div><div class="t2" id="arStat0"></div></div></div>
-      <div class="arena-cell"><canvas id="glAr1" class="gl-full"></canvas><canvas id="hudAr1" class="hud-ov"></canvas><div class="vp-badge"><div class="t1" id="arName1"></div><div class="t2" id="arStat1"></div></div></div>
-      <div class="arena-cell"><canvas id="glAr2" class="gl-full"></canvas><canvas id="hudAr2" class="hud-ov"></canvas><div class="vp-badge"><div class="t1" id="arName2"></div><div class="t2" id="arStat2"></div></div></div>
-      <div class="arena-cell"><canvas id="glAr3" class="gl-full"></canvas><canvas id="hudAr3" class="hud-ov"></canvas><div class="vp-badge"><div class="t1" id="arName3"></div><div class="t2" id="arStat3"></div></div></div>
-      <div class="arena-cell cal-cb-border"><canvas id="glAr4" class="gl-full"></canvas><canvas id="hudAr4" class="hud-ov"></canvas><div class="vp-badge"><div class="t1" id="arName4" style="color:#7dd3fc;"></div><div class="t2" id="arStat4"></div></div></div>
-      <div class="arena-cell cal-ios-border"><canvas id="glAr5" class="gl-full"></canvas><canvas id="hudAr5" class="hud-ov"></canvas><div class="vp-badge"><div class="t1" id="arName5" style="color:#6ee7b7;"></div><div class="t2" id="arStat5"></div></div></div>
+      <div class="arena-cell"><canvas id="glAr0" class="gl-canvas"></canvas><canvas id="hudAr0" class="hud-canvas"></canvas><div class="stage-badge"><div class="b-title" id="arName0"></div><div class="b-sub" id="arStat0"></div></div></div>
+      <div class="arena-cell"><canvas id="glAr1" class="gl-canvas"></canvas><canvas id="hudAr1" class="hud-canvas"></canvas><div class="stage-badge"><div class="b-title" id="arName1"></div><div class="b-sub" id="arStat1"></div></div></div>
+      <div class="arena-cell"><canvas id="glAr2" class="gl-canvas"></canvas><canvas id="hudAr2" class="hud-canvas"></canvas><div class="stage-badge"><div class="b-title" id="arName2"></div><div class="b-sub" id="arStat2"></div></div></div>
+      <div class="arena-cell"><canvas id="glAr3" class="gl-canvas"></canvas><canvas id="hudAr3" class="hud-canvas"></canvas><div class="stage-badge"><div class="b-title" id="arName3"></div><div class="b-sub" id="arStat3"></div></div></div>
+      <div class="arena-cell cal-cb-ring"><canvas id="glAr4" class="gl-canvas"></canvas><canvas id="hudAr4" class="hud-canvas"></canvas><div class="stage-badge"><div class="b-title" id="arName4" style="color:var(--accent-ice);"></div><div class="b-sub" id="arStat4"></div></div></div>
+      <div class="arena-cell cal-ios-ring"><canvas id="glAr5" class="gl-canvas"></canvas><canvas id="hudAr5" class="hud-canvas"></canvas><div class="stage-badge"><div class="b-title" id="arName5" style="color:var(--accent-gold);"></div><div class="b-sub" id="arStat5"></div></div></div>
     </div>
-    <div class="telemetry-dock">
+    <div class="arena-dock">
       <div>
-        <div style="font-size:11.8px; font-weight:700; color:#38bdf8; margin-bottom:3px;" id="teleTitle">6-Way Quantitative Metrology vs. &lt;21 µm Ex-Vivo Optical Truth</div>
+        <div style="font-size:11.2px; font-weight:600; color:var(--accent-gold); margin-bottom:4px;" id="teleTitle">6-Way Quantitative Metrology vs. &lt;21 µm Ex-Vivo Optical Truth</div>
         <table class="tele-table">
           <thead>
             <tr><th>Method (Clinical Input)</th><th>Full ASSD ↓</th><th>Root ASSD ↓</th><th>Crown ↓</th><th>Rad. Bias (→0)</th><th>ΔL_apex (→0)</th></tr>
@@ -271,686 +929,1095 @@
           <tbody id="teleBody"></tbody>
         </table>
       </div>
-      <div style="background:#090d16; border:1px solid #1e293b; border-radius:7px; padding:7px 10px; font-size:10.8px; color:#cbd5e1; line-height:1.46;">
-        <b style="color:#6ee7b7;">Cohort-8 LOPO Benchmark (N = 8 Patients, n = 26 Premolars, Table I):</b><br/>
-        • <b style="color:#7dd3fc;">CALIPER (CBCT-Only, +0.134M):</b> Root DSC <b>94.8%</b> · Full <b>169.4 µm</b> · Bias <b>-28.0 µm</b> · <b>26/26 Watertight .STL</b><br/>
-        • <b style="color:#6ee7b7;">CALIPER (+Pre-Op IOS, +0.134M):</b> Root DSC <b>94.7%</b> · Full <b>152.8 µm</b> · Bias <b>-19.1 µm</b> · <b>5/5 2-Root · 26/26 Watertight</b><br/>
-        • <b>ToothFairy3 (102M, CBCT):</b> Root DSC 94.5% · Full 167.8 µm · Shrinkage <b>-80.3 µm</b> (26/26 shrunk)<br/>
-        • <b>ToothFairy2 (31M) / DentalSeg. (16M):</b> Full 205.7 / 531.5 µm · Shrinkage -83.6 / -42.4 µm
+      <div class="panel-card" style="padding:9px 11px; font-size:10.6px; color:var(--text-secondary); line-height:1.5;">
+        <b style="color:var(--accent-gold);">Cohort-8 LOPO Benchmark (N = 8 Subjects, n = 26 Premolars):</b><br/>
+        • <b style="color:var(--accent-ice);">CALIPER (CBCT-Only, +0.134M):</b> Root DSC <b>94.8%</b> · Full <b>169.4 µm</b> · Bias <b>-28.0 µm</b> · 26/26 Watertight<br/>
+        • <b style="color:var(--accent-gold);">CALIPER (+Pre-Op IOS, +0.134M):</b> Root DSC <b>94.7%</b> · Full <b>152.8 µm</b> · Bias <b>-19.1 µm</b> · 5/5 2-Root<br/>
+        • <b style="color:var(--text-primary);">ToothFairy3 (102M) / ToothFairy2 (31M):</b> Shrinkage <b>-80.3 µm</b> / <b>-83.6 µm</b> (26/26 shrunk)
       </div>
     </div>
   </div>
 </div>
 
-<!-- TAB 3: DRAG & DROP BINARY/ASCII .STL INSPECTOR -->
-<div id="tabSTL" class="workspace">
-  <div class="sidebar">
-    <div class="card">
-      <h3>Open Any Exported Binary .STL</h3>
-      <div class="dropzone" onclick="document.getElementById('fileStl').click()" id="dropStl">
-        <b>Click or Drag &amp; Drop any .STL file</b><br/><br/>
-        Inspect full-resolution watertight CAD meshes from <code>STL_Deliverables/</code> (454 exported binary .STL files across <code>CALIPER (CBCT-Only)</code>, <code>CALIPER (+IOS)</code>, and 3 baselines)
+<!-- =========================================================================
+     WORKSPACE 3: LOCAL BINARY .STL CAD INSPECTOR
+     ========================================================================= -->
+<div id="wsStl" class="studio-body">
+  <aside class="inspector-left">
+    <div class="panel-card">
+      <div class="card-head"><span class="card-title">Open Exported Binary .STL</span></div>
+      <div class="dropzone" id="dropStl" onclick="document.getElementById('fileStl').click()">
+        <b style="color:var(--accent-gold);">Click or Drag &amp; Drop any .STL file</b><br/><br/>
+        Inspect full-resolution watertight CAD deliverables (1348 audited binary .STL files across all 8 subjects &amp; 26 benchmark premolars)
       </div>
       <input type="file" id="fileStl" accept=".stl" style="display:none" onchange="handleStlFile(this.files[0])" />
     </div>
-    <div class="card">
-      <h3>Loaded .STL Mesh Diagnostics</h3>
-      <div class="metric-kv"><span>File Name</span><span id="stlName">Default S03-44 CALIPER (CBCT-Only)</span></div>
-      <div class="metric-kv"><span>Triangles</span><span id="stlTri">--</span></div>
-      <div class="metric-kv"><span>Dimensions (mm)</span><span id="stlBox">--</span></div>
+    <div class="panel-card">
+      <div class="card-head"><span class="card-title">Loaded .STL Diagnostics</span></div>
+      <div class="tele-row"><span class="k">File Name</span><span class="v" id="stlName">S03-44 CALIPER (+IOS)</span></div>
+      <div class="tele-row"><span class="k">Triangles</span><span class="v" id="stlTri">--</span></div>
+      <div class="tele-row"><span class="k">Bounding Box</span><span class="v" id="stlBox">--</span></div>
+      <div class="tele-row"><span class="k">Coordinate Frame</span><span class="v" style="color:var(--status-ok);">DICOM-LPS (mm)</span></div>
     </div>
-  </div>
-  <div class="viewport-wrap">
-    <div class="vp-pane">
-      <canvas id="glStl" class="gl-full"></canvas>
-      <canvas id="hudStl" class="hud-ov"></canvas>
+  </aside>
+  <main class="stage-column">
+    <div class="canvas-host">
+      <canvas id="glStl" class="gl-canvas"></canvas>
+      <canvas id="hudStl" class="hud-canvas"></canvas>
+      <div class="stage-badge">
+        <div class="b-title">Binary .STL CAD Geometry Inspector</div>
+        <div class="b-sub">Studio Alabaster 3-Point Lighting &amp; Zoom-Calibrated Millimeter Scale</div>
+      </div>
     </div>
-  </div>
+  </main>
 </div>
 
-<script src="viewer_data/arena_9premolars_6way.js"></script>
-<script src="viewer_data/arch28_Subj_0008_maxilla.js"></script>
-<script src="viewer_data/arch28_Subj_0008_mandible.js"></script>
-<script src="viewer_data/arch28_Subj_0001_maxilla.js"></script>
-<script src="viewer_data/arch28_Subj_0001_mandible.js"></script>
+<!-- CORE ARENA + DEFAULT SUBJECT BUNDLE (OTHER 7 SUBJECTS STREAM ON DEMAND VIA LOCAL <SCRIPT>) -->
+<script src="viewer_data/arena_premolars_6way.js"></script>
+<script src="viewer_data/Subj_0001_dentition.js"></script>
+
 <script>
-const DATA = window.CALIPER_DATA;
-let scaleMode = 2;
+(function() {
+  "use strict";
 
-function cycleScaleMode() {
-  scaleMode = (scaleMode + 2) % 3;
-  const lbls = ['Scale & Grid: OFF', 'Physical Scale Bar: ON', 'Scale + 5mm Grid: ON'];
-  document.getElementById('btnScaleMode').textContent = lbls[scaleMode];
-  requestRenderAll();
-}
+  const STUDIO = window.CALIPER_STUDIO;
+  const SUBJECTS = STUDIO.subjects;
+  const ROSTER = STUDIO.rankedRoster;
 
-function b64ToTyped(b64, Ctor) {
-  const bin = atob(b64);
-  const buf = new ArrayBuffer(bin.length);
-  const u8 = new Uint8Array(buf);
-  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  return new Ctor(buf);
-}
+  let scaleMode = 2; // 2 = Scale + Grid, 1 = Scale only, 0 = Off
+  let turntableRaf = 0;
+  let turntableOn = false;
 
-function errorUmToRGB(um) {
-  const t = Math.max(0, Math.min(1, (um + 250) / 500));
-  const stops = [
-    [0.00, [10,61,145]], [0.16, [29,111,216]], [0.30, [90,169,245]],
-    [0.41, [203,227,250]], [0.50, [250,248,241]], [0.59, [249,236,226]],
-    [0.72, [242,176,135]], [0.86, [220,104,67]], [1.00, [166,38,38]]
-  ];
-  for (let i = 0; i < stops.length - 1; i++) {
-    if (t >= stops[i][0] && t <= stops[i+1][0]) {
-      const u = (t - stops[i][0]) / (stops[i+1][0] - stops[i][0] + 1e-9);
-      const a = stops[i][1], b = stops[i+1][1];
-      return [(a[0]+(b[0]-a[0])*u)/255, (a[1]+(b[1]-a[1])*u)/255, (a[2]+(b[2]-a[2])*u)/255];
+  const MODEL_LABELS = {
+    caliper: "CALIPER (+Pre-Op IOS, +0.134M · Watertight .STL)",
+    caliper_cbct: "CALIPER (CBCT-Only, +0.134M · Watertight .STL)",
+    tf3: "ToothFairy3 (102M, CBCT-Only)",
+    tf2: "ToothFairy2 (31M, CBCT-Only)",
+    dseg: "DentalSegmentator (16M, CBCT-Only)"
+  };
+
+  // 001.M1 Refined Muted Editorial FDI Class Palette
+  const EDITORIAL_CLASS_COLORS = {
+    incisor:  [0.76, 0.85, 0.92], // Ice Slate
+    canine:   [0.88, 0.76, 0.56], // Champagne Gold
+    premolar: [0.64, 0.83, 0.75], // Sage Celadon
+    molar:    [0.78, 0.71, 0.88], // Muted Lavender
+    clay:     [0.91, 0.90, 0.88]  // Studio Alabaster Clay
+  };
+
+  function b64ToTyped(b64, Ctor) {
+    const bin = atob(b64);
+    const len = bin.length;
+    const buf = new ArrayBuffer(len);
+    const u8 = new Uint8Array(buf);
+    for (let i = 0; i < len; i++) u8[i] = bin.charCodeAt(i);
+    return new Ctor(buf);
+  }
+
+  function errorUmToRGB(um) {
+    const t = Math.max(0, Math.min(1, (um + 250) / 500));
+    const stops = [
+      [0.00, [10,61,145]], [0.16, [29,111,216]], [0.30, [90,169,245]],
+      [0.41, [203,227,250]], [0.50, [250,248,241]], [0.59, [249,236,226]],
+      [0.72, [242,176,135]], [0.86, [220,104,67]], [1.00, [166,38,38]]
+    ];
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (t >= stops[i][0] && t <= stops[i+1][0]) {
+        const u = (t - stops[i][0]) / (stops[i+1][0] - stops[i][0] + 1e-9);
+        const a = stops[i][1], b = stops[i+1][1];
+        return [(a[0]+(b[0]-a[0])*u)/255, (a[1]+(b[1]-a[1])*u)/255, (a[2]+(b[2]-a[2])*u)/255];
+      }
+    }
+    return [0.96, 0.95, 0.92];
+  }
+
+  function loadSubjectScriptOffline(sid) {
+    return new Promise((resolve, reject) => {
+      if (SUBJECTS[sid]) { resolve(SUBJECTS[sid]); return; }
+      const toast = document.getElementById("loadingToast");
+      toast.style.display = "block";
+      toast.textContent = `Streaming ${sid} 28-tooth × 5-model watertight geometry...`;
+      const s = document.createElement("script");
+      s.src = `viewer_data/${sid}_dentition.js`;
+      s.onload = () => {
+        toast.style.display = "none";
+        resolve(SUBJECTS[sid]);
+      };
+      s.onerror = err => {
+        toast.textContent = `Failed to load viewer_data/${sid}_dentition.js`;
+        reject(err);
+      };
+      document.head.appendChild(s);
+    });
+  }
+
+  // =========================================================================
+  // 001.M1 STUDIO WEBGL SHADER (PER-PIXEL C^INF CEJ ENAMEL & DENTIN + FRESNEL)
+  // =========================================================================
+  const VS_SRC = `
+    attribute vec3 aPos;
+    attribute vec3 aNrm;
+    attribute vec3 aCol;
+    uniform mat4 uProj;
+    uniform mat4 uView;
+    uniform vec3 uOffset;
+    varying vec3 vNrmView;
+    varying vec3 vCol;
+    varying vec3 vWorld;
+    varying vec3 vLocal;
+    void main() {
+      vLocal = aPos;
+      vec3 wp = aPos + uOffset;
+      vWorld = wp;
+      vNrmView = mat3(uView) * aNrm;
+      vCol = aCol;
+      gl_Position = uProj * uView * vec4(wp, 1.0);
+    }
+  `;
+
+  // uShaderMode:
+  //   0.0 = Per-Pixel C^infinity CEJ Natural Enamel & Root Cementum/Dentin (001.M1 Signature Shader)
+  //   1.0 = Uniform Base Color (Editorial FDI Class Palette or Alabaster Clay)
+  //   2.0 = Per-Vertex Color (Diverging +-250 um Sub-Voxel Error Heatmap)
+  const FS_SRC = `
+    precision highp float;
+    varying vec3 vNrmView;
+    varying vec3 vCol;
+    varying vec3 vWorld;
+    varying vec3 vLocal;
+    uniform float uShaderMode;
+    uniform vec3 uBaseColor;
+    uniform vec3 uCejPt;
+    uniform vec3 uCorAxis;
+    uniform float uCutX;
+    uniform float uCutY;
+    uniform float uAlpha;
+    uniform float uHighlight;
+    void main() {
+      if (vWorld.x > uCutX || vWorld.y > uCutY) discard;
+
+      vec3 N = normalize(vNrmView);
+      if (!gl_FrontFacing) N = -N * 0.84;
+
+      // 001.M1 Studio 3-point neutral architectural lighting + hemisphere AO
+      vec3 Lkey  = normalize(vec3(0.34, 0.48, 0.81));
+      vec3 Lfill = normalize(vec3(-0.60, -0.18, 0.78));
+      vec3 V     = vec3(0.0, 0.0, 1.0);
+
+      float wrapKey = clamp((dot(N, Lkey) + 0.32) / 1.32, 0.0, 1.0);
+      float fill    = clamp(dot(N, Lfill), 0.0, 1.0);
+      float hemiAO  = 0.86 + 0.14 * N.y;
+
+      vec3 albedo = vCol;
+      float specPow = 46.0;
+      float specStr = 0.28;
+
+      if (uShaderMode < 0.5) {
+        float hCej = dot(vLocal - uCejPt, uCorAxis);
+        float wEnamel = smoothstep(-0.75, 0.85, hCej);
+        vec3 cEnamel = vec3(0.955, 0.942, 0.906);
+        vec3 cDentin = vec3(0.848, 0.762, 0.632);
+        float cejBand = exp(-hCej * hCej * 1.4) * 0.035;
+        albedo = mix(cDentin, cEnamel, wEnamel) - vec3(0.0, cejBand * 0.4, cejBand);
+        specPow = mix(26.0, 68.0, wEnamel);
+        specStr = mix(0.16, 0.38, wEnamel);
+      } else if (uShaderMode < 1.5) {
+        albedo = uBaseColor;
+        specPow = 48.0;
+        specStr = 0.30;
+      } else {
+        albedo = vCol;
+        specPow = 38.0;
+        specStr = 0.22;
+      }
+
+      vec3 H = normalize(Lkey + V);
+      float spec = pow(clamp(dot(N, H), 0.0, 1.0), specPow) * specStr;
+      float fresnel = pow(1.0 - clamp(abs(N.z), 0.0, 1.0), 2.3);
+
+      vec3 lit = albedo * hemiAO * (0.24 + 0.60 * wrapKey + 0.20 * fill) + vec3(spec + fresnel * 0.12);
+
+      if (uHighlight > 0.5) {
+        lit = mix(lit, vec3(0.94, 0.79, 0.53), 0.27) + vec3(0.05, 0.04, 0.02);
+      }
+
+      float outA = uAlpha < 0.98 ? clamp(uAlpha * (0.42 + 0.88 * fresnel), 0.04, 0.94) : 1.0;
+      gl_FragColor = vec4(clamp(lit, 0.0, 1.0), outA);
+    }
+  `;
+
+  function createGLScene(canvas, hudCanvas, sharedCam) {
+    const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false });
+    gl.getExtension("OES_element_index_uint");
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS_SRC));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS_SRC));
+    gl.linkProgram(prog);
+    const locs = {
+      aPos: gl.getAttribLocation(prog, "aPos"),
+      aNrm: gl.getAttribLocation(prog, "aNrm"),
+      aCol: gl.getAttribLocation(prog, "aCol"),
+      uProj: gl.getUniformLocation(prog, "uProj"),
+      uView: gl.getUniformLocation(prog, "uView"),
+      uOffset: gl.getUniformLocation(prog, "uOffset"),
+      uShaderMode: gl.getUniformLocation(prog, "uShaderMode"),
+      uBaseColor: gl.getUniformLocation(prog, "uBaseColor"),
+      uCejPt: gl.getUniformLocation(prog, "uCejPt"),
+      uCorAxis: gl.getUniformLocation(prog, "uCorAxis"),
+      uCutX: gl.getUniformLocation(prog, "uCutX"),
+      uCutY: gl.getUniformLocation(prog, "uCutY"),
+      uAlpha: gl.getUniformLocation(prog, "uAlpha"),
+      uHighlight: gl.getUniformLocation(prog, "uHighlight")
+    };
+    const cam = sharedCam || { yaw: 0.28, pitch: 0.14, zoom: 36.5, panX: 0, panY: 0 };
+    let dragging = false, btn = 0, lx = 0, ly = 0;
+    canvas.addEventListener("mousedown", e => { dragging = true; btn = e.button; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    window.addEventListener("mousemove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+      if (btn === 0 && !e.shiftKey) {
+        cam.yaw += dx * 0.0082;
+        cam.pitch = Math.max(-1.52, Math.min(1.52, cam.pitch + dy * 0.0082));
+      } else {
+        const mmPerPx = (2.0 * cam.zoom) / Math.max(120, canvas.clientHeight);
+        cam.panX += dx * mmPerPx;
+        cam.panY -= dy * mmPerPx;
+      }
+      requestRenderAll();
+    });
+    canvas.addEventListener("contextmenu", e => e.preventDefault());
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      cam.zoom = Math.max(3.5, Math.min(125.0, cam.zoom * (1 + e.deltaY * 0.001)));
+      requestRenderAll();
+    }, { passive: false });
+    return { gl, canvas, hudCanvas, prog, locs, cam, objects: [], cutX: 999.0, cutY: 999.0 };
+  }
+
+  function uploadPayloadToGL(scene, payload, cejVw, axVw, baseCol, errColorMode) {
+    if (!payload || !payload.nv || !payload.nf) {
+      return {
+        count: 0, nv: 0, nf: 0,
+        cejPt: new Float32Array(cejVw || [0, 0, 0]),
+        corAxis: new Float32Array(axVw || [0, 1, 0]),
+        baseColor: new Float32Array(baseCol || EDITORIAL_CLASS_COLORS.clay),
+        shaderMode: 0.0, offset: [0, 0, 0], alpha: 1.0, visible: false, highlight: 0.0
+      };
+    }
+    const gl = scene.gl;
+    let pos;
+    if (payload.ps) {
+      const posI16 = b64ToTyped(payload.v, Int16Array);
+      pos = new Float32Array(posI16.length);
+      const sc = payload.ps;
+      for (let i = 0; i < posI16.length; i++) pos[i] = posI16[i] * sc;
+    } else {
+      pos = b64ToTyped(payload.v, Float32Array);
+    }
+    const nrm8 = b64ToTyped(payload.n, Int8Array);
+    const nrm = new Float32Array(nrm8.length);
+    for (let i = 0; i < nrm8.length; i++) nrm[i] = nrm8[i] / 127.0;
+    const idx = b64ToTyped(payload.f, payload.u16 ? Uint16Array : Uint32Array);
+    const err = payload.e ? b64ToTyped(payload.e, Int16Array) : null;
+    const col = new Float32Array(payload.nv * 3);
+    for (let i = 0; i < payload.nv; i++) {
+      const c = (errColorMode && err) ? errorUmToRGB(err[i]) : [0.95, 0.94, 0.91];
+      col[i*3] = c[0]; col[i*3+1] = c[1]; col[i*3+2] = c[2];
+    }
+    function mkBuf(target, arr) {
+      const b = gl.createBuffer();
+      gl.bindBuffer(target, b);
+      gl.bufferData(target, arr, gl.STATIC_DRAW);
+      return b;
+    }
+    return {
+      vbo: mkBuf(gl.ARRAY_BUFFER, pos),
+      nbo: mkBuf(gl.ARRAY_BUFFER, nrm),
+      cbo: mkBuf(gl.ARRAY_BUFFER, col),
+      ibo: mkBuf(gl.ELEMENT_ARRAY_BUFFER, idx),
+      count: idx.length,
+      idxType: payload.u16 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT,
+      nv: payload.nv,
+      nf: payload.nf,
+      cejPt: new Float32Array(cejVw || [0, 0, 0]),
+      corAxis: new Float32Array(axVw || [0, 1, 0]),
+      baseColor: new Float32Array(baseCol || EDITORIAL_CLASS_COLORS.clay),
+      shaderMode: 0.0,
+      offset: [0, 0, 0],
+      alpha: 1.0,
+      visible: true,
+      highlight: 0.0
+    };
+  }
+
+  function orthoProj(halfH, aspect, near, far) {
+    const h = halfH, w = halfH * aspect;
+    return new Float32Array([
+      1/w, 0, 0, 0,
+      0, 1/h, 0, 0,
+      0, 0, -2/(far-near), 0,
+      0, 0, -(far+near)/(far-near), 1
+    ]);
+  }
+
+  function viewMatrix(cam) {
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    return new Float32Array([
+      cy, sy*sp, -sy*cp, 0,
+      0, cp, sp, 0,
+      sy, -cy*sp, cy*cp, 0,
+      cam.panX, cam.panY, -60.0, 1
+    ]);
+  }
+
+  function drawStudioScaleAndGrid(scene) {
+    const hud = scene.hudCanvas;
+    if (!hud) return;
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = Math.max(2, hud.clientWidth), cssH = Math.max(2, hud.clientHeight);
+    const w = Math.floor(cssW * dpr), h = Math.floor(cssH * dpr);
+    if (hud.width !== w || hud.height !== h) { hud.width = w; hud.height = h; }
+    const ctx = hud.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    if (scaleMode === 0) return;
+
+    const pxPerMm = cssH / (2.0 * scene.cam.zoom);
+    if (scaleMode === 2) {
+      const cx = cssW * 0.5 + scene.cam.panX * pxPerMm;
+      const cy = cssH * 0.5 - scene.cam.panY * pxPerMm;
+      const step5 = 5.0 * pxPerMm;
+      if (step5 >= 15.0) {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.032)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = ((cx % step5) + step5) % step5; x < cssW; x += step5) { ctx.moveTo(x, 0); ctx.lineTo(x, cssH); }
+        for (let y = ((cy % step5) + step5) % step5; y < cssH; y += step5) { ctx.moveTo(0, y); ctx.lineTo(cssW, y); }
+        ctx.stroke();
+      }
+    }
+
+    const cands = [1, 2, 5, 10, 15, 20, 25, 30];
+    let barMm = 10;
+    for (const c of cands) { barMm = c; if (c * pxPerMm >= 72) break; }
+    const barPx = barMm * pxPerMm;
+    const voxPx = Math.max(1.5, 0.25 * pxPerMm);
+
+    const boxW = Math.max(barPx + 24, 144), boxH = 41;
+    const bx = cssW - boxW - 14, by = cssH - boxH - 12;
+
+    ctx.fillStyle = "rgba(19, 21, 25, 0.82)";
+    ctx.strokeStyle = "rgba(214, 184, 138, 0.34)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(bx, by, boxW, boxH, 7) : ctx.rect(bx, by, boxW, boxH);
+    ctx.fill(); ctx.stroke();
+
+    const x0 = bx + (boxW - barPx) * 0.5, yBar = by + 17;
+    ctx.strokeStyle = "#f3f4f6";
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(x0, yBar - 4); ctx.lineTo(x0, yBar + 4);
+    ctx.moveTo(x0, yBar); ctx.lineTo(x0 + barPx, yBar);
+    ctx.moveTo(x0 + barPx, yBar - 4); ctx.lineTo(x0 + barPx, yBar + 4);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f3f4f6";
+    ctx.font = "600 10.2px Inter, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`${barMm} mm`, x0 + barPx * 0.5, by + 11);
+
+    const vx0 = bx + 11, vy = by + 32;
+    ctx.fillStyle = "#d6b88a";
+    ctx.fillRect(vx0, vy - 3, voxPx, 4);
+    ctx.fillStyle = "#9ca3af";
+    ctx.font = "500 9.6px Inter, Segoe UI, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("1 Voxel = 250 µm", vx0 + voxPx + 6, vy + 2);
+  }
+
+  function renderScene(scene) {
+    const gl = scene.gl, cv = scene.canvas;
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(2, Math.floor(cv.clientWidth * dpr)), h = Math.max(2, Math.floor(cv.clientHeight * dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0.0, 0.0, 0.0, 0.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(scene.prog);
+
+    const L = scene.locs;
+    gl.uniformMatrix4fv(L.uProj, false, orthoProj(scene.cam.zoom, w / h, -170.0, 270.0));
+    gl.uniformMatrix4fv(L.uView, false, viewMatrix(scene.cam));
+    gl.uniform1f(L.uCutX, scene.cutX);
+    gl.uniform1f(L.uCutY, scene.cutY);
+
+    const opaqueObjs = [];
+    const transObjs = [];
+    for (const obj of scene.objects) {
+      if (!obj.visible || !obj.count) continue;
+      if ((obj.alpha || 1.0) < 0.98) transObjs.push(obj);
+      else opaqueObjs.push(obj);
+    }
+
+    function drawObj(obj) {
+      gl.uniform3fv(L.uOffset, obj.offset);
+      gl.uniform1f(L.uShaderMode, obj.shaderMode);
+      gl.uniform3fv(L.uBaseColor, obj.baseColor);
+      gl.uniform3fv(L.uCejPt, obj.cejPt);
+      gl.uniform3fv(L.uCorAxis, obj.corAxis);
+      gl.uniform1f(L.uAlpha, obj.alpha !== undefined ? obj.alpha : 1.0);
+      gl.uniform1f(L.uHighlight, obj.highlight || 0.0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, obj.vbo); gl.enableVertexAttribArray(L.aPos); gl.vertexAttribPointer(L.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, obj.nbo); gl.enableVertexAttribArray(L.aNrm); gl.vertexAttribPointer(L.aNrm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, obj.cbo); gl.enableVertexAttribArray(L.aCol); gl.vertexAttribPointer(L.aCol, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, obj.ibo);
+      gl.drawElements(gl.TRIANGLES, obj.count, obj.idxType, 0);
+    }
+
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    opaqueObjs.forEach(drawObj);
+
+    if (transObjs.length > 0) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      transObjs.forEach(drawObj);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+
+    drawStudioScaleAndGrid(scene);
+  }
+
+  // =========================================================================
+  // WORKSPACE 1: QUALITY-RANKED 8-SUBJECT 28-TOOTH STUDIO CONTROLLER
+  // =========================================================================
+  const selSubjEl = document.getElementById("selSubject");
+  function stripRankText(str) {
+    return String(str || "")
+      .replace(/^Rank\s*#\d+\s*·\s*/i, "")
+      .replace(/Q\s*\d+(?:\.\d+)?\s*·\s*/i, "");
+  }
+  ROSTER.forEach(r => {
+    const opt = document.createElement("option");
+    opt.value = r.sid;
+    opt.textContent = stripRankText(r.dropdown_label);
+    selSubjEl.appendChild(opt);
+  });
+  selSubjEl.value = STUDIO.defaultSubject;
+
+  const shared28Cam = { yaw: 0.28, pitch: 0.14, zoom: 36.5, panX: 0, panY: 0 };
+  const sc28 = createGLScene(document.getElementById("gl28"), document.getElementById("hud28"), shared28Cam);
+  const sc28Cmp = createGLScene(document.getElementById("gl28Cmp"), document.getElementById("hud28Cmp"), shared28Cam);
+
+  const ALL_28_MODELS = ["caliper", "caliper_cbct", "tf3", "tf2", "dseg"];
+  const bank28Main = {};
+  const bank28Cmp = {};
+
+  const st28 = {
+    subj: STUDIO.defaultSubject,
+    model: "caliper",
+    activeCalMode: "caliper",
+    cmpBaseline: "tf3",
+    splitMode: "single",
+    palette: "natural", // 'natural' (C^inf CEJ) | 'class' | 'clay'
+    jaw: "both",
+    selFdi: "14",
+    ghostRest: false,
+    ghostAlpha: 0.24,
+    goldHighlight: true
+  };
+
+  function ensureSubjectUploaded(sid) {
+    if (bank28Main[sid]) return;
+    bank28Main[sid] = { caliper: {}, caliper_cbct: {}, tf3: {}, tf2: {}, dseg: {} };
+    bank28Cmp[sid] = { caliper: {}, caliper_cbct: {}, tf3: {}, tf2: {}, dseg: {} };
+    const teeth = SUBJECTS[sid].teeth;
+    for (const fdi of Object.keys(teeth)) {
+      const d = teeth[fdi];
+      const clsCol = EDITORIAL_CLASS_COLORS[d.group];
+      for (const mk of ALL_28_MODELS) {
+        bank28Main[sid][mk][fdi] = uploadPayloadToGL(sc28, d[mk], d.cej_vw, d.ax_vw, clsCol, false);
+        bank28Cmp[sid][mk][fdi] = uploadPayloadToGL(sc28Cmp, d[mk], d.cej_vw, d.ax_vw, clsCol, false);
+      }
     }
   }
-  return [0.98, 0.97, 0.94];
-}
 
-const CLASS_COLORS = {
-  incisor: [0.38, 0.76, 0.97],
-  canine:  [0.96, 0.70, 0.28],
-  premolar:[0.25, 0.84, 0.62],
-  molar:   [0.72, 0.52, 0.96],
-  ivory:   [0.96, 0.945, 0.90]
-};
-
-const MODEL_LABELS = {
-  caliper_cbct: 'CALIPER (CBCT-Only, +0.134M · Watertight .STL)',
-  caliper: 'CALIPER (+Pre-Op IOS, +0.134M · Watertight .STL)',
-  tf3: 'ToothFairy3 (102M, CBCT-Only)',
-  tf2: 'ToothFairy2 (31M, CBCT-Only)',
-  dseg: 'DentalSegmentator (16M, CBCT-Only)'
-};
-
-const VS_SRC = `
-attribute vec3 aPos;
-attribute vec3 aNrm;
-attribute vec3 aCol;
-uniform mat4 uProj;
-uniform mat4 uView;
-uniform vec3 uOffset;
-varying vec3 vNrm;
-varying vec3 vCol;
-varying vec3 vWorld;
-void main() {
-  vec3 wp = aPos + uOffset;
-  vWorld = wp;
-  vNrm = mat3(uView) * aNrm;
-  vCol = aCol;
-  gl_Position = uProj * uView * vec4(wp, 1.0);
-}`;
-
-const FS_SRC = `
-precision mediump float;
-varying vec3 vNrm;
-varying vec3 vCol;
-varying vec3 vWorld;
-uniform float uClipY;
-uniform float uHighlight;
-void main() {
-  if (vWorld.y > uClipY) discard;
-  vec3 N = normalize(vNrm);
-  if (!gl_FrontFacing) N = -N * 0.78;
-  vec3 L1 = normalize(vec3(0.40, 0.48, 0.78));
-  vec3 L2 = normalize(vec3(-0.62, -0.20, 0.76));
-  vec3 V  = vec3(0.0, 0.0, 1.0);
-  vec3 H1 = normalize(L1 + V);
-  float wrap = clamp((dot(N, L1) + 0.38) / 1.38, 0.0, 1.0);
-  float fill = clamp(dot(N, L2), 0.0, 1.0);
-  float spec = pow(clamp(dot(N, H1), 0.0, 1.0), 44.0) * 0.34;
-  float rim  = pow(1.0 - clamp(abs(N.z), 0.0, 1.0), 2.6) * 0.22;
-  vec3 col = vCol * (0.24 + 0.62 * wrap + 0.22 * fill) + vec3(spec + rim);
-  if (uHighlight > 0.5) col = mix(col, vec3(0.25, 0.85, 1.0), 0.22) + vec3(0.06);
-  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-}`;
-
-function createGLScene(canvas, hudCanvas, sharedCam) {
-  const gl = canvas.getContext('webgl', {antialias: true, alpha: true});
-  gl.getExtension('OES_element_index_uint');
-  function compile(type, src) {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
+  function populate28Objects(scene, bankForModel, teeth, bite, expl) {
+    scene.objects = [];
+    for (const fdi of Object.keys(teeth)) {
+      const d = teeth[fdi];
+      const obj = bankForModel[fdi];
+      if (st28.palette === "natural") {
+        obj.shaderMode = 0.0;
+      } else if (st28.palette === "class") {
+        obj.shaderMode = 1.0;
+        obj.baseColor.set(EDITORIAL_CLASS_COLORS[d.group]);
+      } else {
+        obj.shaderMode = 1.0;
+        obj.baseColor.set(EDITORIAL_CLASS_COLORS.clay);
+      }
+      const cx = d.centroid[0], cz = d.centroid[2];
+      const rn = Math.hypot(cx, cz) + 1e-6;
+      const dy = d.jaw === "upper" ? 0.5 * bite : -0.5 * bite;
+      obj.offset = [(cx / rn) * expl, dy, (cz / rn) * expl];
+      obj.visible = (st28.jaw === "both") || (st28.jaw === d.jaw) || (st28.jaw === "solo" && fdi === st28.selFdi);
+      const isSel = (fdi === st28.selFdi);
+      obj.alpha = (st28.ghostRest && !isSel && st28.jaw !== "solo") ? st28.ghostAlpha : 1.0;
+      obj.highlight = (isSel && st28.goldHighlight && st28.jaw !== "solo") ? 1.0 : 0.0;
+      scene.objects.push(obj);
+    }
   }
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS_SRC));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS_SRC));
-  gl.linkProgram(prog);
-  const locs = {
-    aPos: gl.getAttribLocation(prog, 'aPos'),
-    aNrm: gl.getAttribLocation(prog, 'aNrm'),
-    aCol: gl.getAttribLocation(prog, 'aCol'),
-    uProj: gl.getUniformLocation(prog, 'uProj'),
-    uView: gl.getUniformLocation(prog, 'uView'),
-    uOffset: gl.getUniformLocation(prog, 'uOffset'),
-    uClipY: gl.getUniformLocation(prog, 'uClipY'),
-    uHighlight: gl.getUniformLocation(prog, 'uHighlight'),
+
+  // 2D Gimbal Pad Drawing & Dragging (001.M1 Signature Widget)
+  const joyCanvas = document.getElementById("joyPad");
+  function drawJoyPad() {
+    const ctx = joyCanvas.getContext("2d");
+    const w = joyCanvas.width, h = joyCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.lineWidth = 1;
+    [22, 44].forEach(r => { ctx.beginPath(); ctx.arc(w/2, h/2, r, 0, Math.PI*2); ctx.stroke(); });
+    ctx.beginPath();
+    ctx.moveTo(w/2, 8); ctx.lineTo(w/2, h-8);
+    ctx.moveTo(8, h/2); ctx.lineTo(w-8, h/2);
+    ctx.stroke();
+
+    const bite = parseFloat(document.getElementById("rngBite").value);
+    const expl = parseFloat(document.getElementById("rngExplode").value);
+    const px = 14 + (expl / 9.0) * (w - 28);
+    const py = 14 + (bite / 18.0) * (h - 28);
+
+    ctx.strokeStyle = "rgba(214, 184, 138, 0.35)";
+    ctx.beginPath(); ctx.moveTo(w/2, h/2); ctx.lineTo(px, py); ctx.stroke();
+
+    ctx.fillStyle = "#d6b88a";
+    ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#131519";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(156,163,175,0.75)";
+    ctx.font = "500 8.8px Inter, sans-serif";
+    ctx.fillText("OPEN ↓", 8, h - 7);
+    ctx.fillText("EXPL →", w - 44, 14);
+  }
+
+  (function initJoyEvents() {
+    let jDrag = false;
+    function updateFromJoy(e) {
+      const rect = joyCanvas.getBoundingClientRect();
+      const ux = Math.max(0, Math.min(1, (e.clientX - rect.left - 10) / Math.max(20, rect.width - 20)));
+      const uy = Math.max(0, Math.min(1, (e.clientY - rect.top - 10) / Math.max(20, rect.height - 20)));
+      document.getElementById("rngExplode").value = (ux * 9.0).toFixed(1);
+      document.getElementById("rngBite").value = (uy * 18.0).toFixed(1);
+      onSliderKinematics();
+    }
+    joyCanvas.addEventListener("mousedown", e => { jDrag = true; updateFromJoy(e); });
+    window.addEventListener("mouseup", () => { jDrag = false; });
+    window.addEventListener("mousemove", e => { if (jDrag) updateFromJoy(e); });
+    joyCanvas.addEventListener("dblclick", () => window.reset28Kinematics());
+  })();
+
+  window.rebuild28Scene = function() {
+    const sdata = SUBJECTS[st28.subj];
+    if (!sdata) return;
+    ensureSubjectUploaded(st28.subj);
+
+    const teeth = sdata.teeth;
+    const bite = parseFloat(document.getElementById("rngBite").value);
+    const expl = parseFloat(document.getElementById("rngExplode").value);
+    const cutX = parseFloat(document.getElementById("rngCutX").value);
+    const cutY = parseFloat(document.getElementById("rngCutY").value);
+
+    sc28.cutX = sc28Cmp.cutX = cutX >= 37.5 ? 999.0 : cutX;
+    sc28.cutY = sc28Cmp.cutY = cutY >= 29.5 ? 999.0 : cutY;
+
+    document.getElementById("lblBite").textContent = bite.toFixed(1) + " mm";
+    document.getElementById("lblExplode").textContent = expl.toFixed(1) + " mm";
+    document.getElementById("lblCutX").textContent = cutX >= 37.5 ? "Off" : (cutX.toFixed(1) + " mm");
+    document.getElementById("lblCutY").textContent = cutY >= 29.5 ? "Off" : (cutY.toFixed(1) + " mm");
+    drawJoyPad();
+
+    let leftModel = st28.model;
+    let rightModel = st28.cmpBaseline;
+    if (st28.splitMode === "cbct_vs_ios") {
+      leftModel = "caliper_cbct";
+      rightModel = "caliper";
+    } else if (st28.splitMode === "vs_base") {
+      leftModel = st28.activeCalMode;
+      rightModel = st28.cmpBaseline;
+    }
+
+    const baseShort = { tf3: "TF3", tf2: "TF2", dseg: "DSeg" }[st28.cmpBaseline] || "TF3";
+    document.getElementById("spBase").textContent = "Split vs " + baseShort;
+
+    populate28Objects(sc28, bank28Main[st28.subj][leftModel], teeth, bite, expl);
+    document.getElementById("ovTitle").textContent = stripRankText(sdata.title);
+    document.getElementById("ovSub").textContent = MODEL_LABELS[leftModel] + ` · Held-Out LOPO ${sdata.assd_um.toFixed(0)} µm ASSD`;
+
+    const rightPane = document.getElementById("pane28Right");
+    if (st28.splitMode !== "single") {
+      rightPane.style.display = "block";
+      populate28Objects(sc28Cmp, bank28Cmp[st28.subj][rightModel], teeth, bite, expl);
+      document.getElementById("ovCmpTitle").textContent = MODEL_LABELS[rightModel];
+      document.getElementById("ovCmpSub").textContent = st28.splitMode === "cbct_vs_ios"
+        ? "Bimodal Optical-Crown Upgrade (+Pre-Op IOS) vs. Standalone Unimodal CBCT-Only"
+        : "Synchronized Lockstep Comparison vs. " + MODEL_LABELS[leftModel].split(" ·")[0];
+    } else {
+      rightPane.style.display = "none";
+    }
+
+    // Update Subject Quality Telemetry Card
+    document.getElementById("qSubj").textContent = sdata.sid;
+    document.getElementById("qRank").textContent = "100% Watertight (28 / 28)";
+    document.getElementById("qAssd").textContent = `${sdata.assd_um.toFixed(1)} µm`;
+    document.getElementById("qBias").textContent = `${sdata.abs_bias_um.toFixed(1)} µm`;
+    document.getElementById("qPsf").textContent = `${sdata.fwhm_mm.toFixed(3)} mm (R² ${sdata.r2.toFixed(2)})`;
+    document.getElementById("qCount").textContent = `28 / 28 (${sdata.n_bimodal} Bimodal)`;
+    document.getElementById("qProfile").textContent = sdata.profile;
+
+    // Update Selected Tooth CAD Inspector Card
+    const sel = teeth[st28.selFdi] || teeth["14"];
+    const useCb = (leftModel === "caliper_cbct");
+    document.getElementById("tFdi").textContent = `${sdata.sid} · FDI ${sel.fdi}`;
+    document.getElementById("tCls").textContent = sel.title;
+    document.getElementById("tRoots").textContent = sel.roots;
+    document.getElementById("tPath").textContent = useCb ? "Unimodal CBCT-Only PDE" : sel.pathway;
+    document.getElementById("tVol").textContent = (useCb ? sel.vol_cbct_mm3 : sel.vol_mm3).toFixed(1) + " mm³";
+    document.getElementById("tDim").textContent = (useCb ? sel.dim_cbct_mm : sel.dim_mm).join(" × ") + " mm";
+    document.getElementById("tFaces").textContent = sel[leftModel].nf.toLocaleString() + " tris";
+
+    document.querySelectorAll(".tooth-chip").forEach(el => {
+      el.classList.toggle("selected", el.dataset.fdi === st28.selFdi);
+    });
+
+    renderScene(sc28);
+    if (st28.splitMode !== "single") renderScene(sc28Cmp);
   };
-  const cam = sharedCam || { yaw: 0.28, pitch: 0.16, zoom: 38.0, panX: 0, panY: 0 };
-  let dragging = false, btn = 0, lx = 0, ly = 0;
-  canvas.addEventListener('mousedown', e => { dragging = true; btn = e.button; lx = e.clientX; ly = e.clientY; });
-  window.addEventListener('mouseup', () => dragging = false);
-  window.addEventListener('mousemove', e => {
-    if (!dragging) return;
-    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
-    if (btn === 0 && !e.shiftKey) { cam.yaw += dx * 0.0085; cam.pitch = Math.max(-1.52, Math.min(1.52, cam.pitch + dy * 0.0085)); }
-    else {
-      const mmPerPx = (2.0 * cam.zoom) / Math.max(120, canvas.clientHeight);
-      cam.panX += dx * mmPerPx; cam.panY -= dy * mmPerPx;
+
+  window.switchSubject = function(sid) {
+    loadSubjectScriptOffline(sid).then(() => {
+      st28.subj = sid;
+      selSubjEl.value = sid;
+      window.rebuild28Scene();
+    });
+  };
+
+  window.onSliderKinematics = function() { window.rebuild28Scene(); };
+
+  window.reset28Kinematics = function() {
+    document.getElementById("rngBite").value = "2.4";
+    document.getElementById("rngExplode").value = "0.0";
+    document.getElementById("rngCutX").value = "38";
+    document.getElementById("rngCutY").value = "30";
+    st28.jaw = "both";
+    shared28Cam.yaw = 0.28; shared28Cam.pitch = 0.14; shared28Cam.zoom = 36.5; shared28Cam.panX = 0; shared28Cam.panY = 0;
+    window.rebuild28Scene();
+  };
+
+  window.apply28Preset = function(p) {
+    if (p === "centric") {
+      document.getElementById("rngBite").value = "0.0";
+      document.getElementById("rngExplode").value = "0.0";
+      st28.jaw = "both";
+    } else if (p === "open12") {
+      document.getElementById("rngBite").value = "12.0";
+      st28.jaw = "both";
+    } else if (p === "explode") {
+      document.getElementById("rngBite").value = "5.5";
+      document.getElementById("rngExplode").value = "4.8";
+      st28.jaw = "both";
+    } else if (p === "solo") {
+      st28.jaw = "solo";
+      shared28Cam.zoom = 13.5;
+    } else if (p === "upper" || p === "lower" || p === "both") {
+      st28.jaw = p;
+      if (shared28Cam.zoom < 20.0) shared28Cam.zoom = 36.5;
+    }
+    window.rebuild28Scene();
+  };
+
+  window.set28Cam = function(yaw, pitch, zoom) {
+    shared28Cam.yaw = yaw; shared28Cam.pitch = pitch; shared28Cam.zoom = zoom;
+    shared28Cam.panX = 0; shared28Cam.panY = 0;
+    requestRenderAll();
+  };
+
+  window.toggleTurntable = function() {
+    turntableOn = !turntableOn;
+    document.getElementById("btnCinema").classList.toggle("active", turntableOn);
+    if (turntableOn) {
+      const step = () => {
+        if (!turntableOn) return;
+        shared28Cam.yaw += 0.0085;
+        requestRenderAll();
+        turntableRaf = requestAnimationFrame(step);
+      };
+      turntableRaf = requestAnimationFrame(step);
+    } else {
+      cancelAnimationFrame(turntableRaf);
+    }
+  };
+
+  window.set28Model = function(m) {
+    st28.model = m;
+    if (m === "caliper" || m === "caliper_cbct") st28.activeCalMode = m;
+    else st28.cmpBaseline = m;
+    if (st28.splitMode === "cbct_vs_ios" && (m === "tf3" || m === "tf2" || m === "dseg")) {
+      st28.splitMode = "vs_base";
+    }
+    ALL_28_MODELS.forEach(k => {
+      const el = document.getElementById("m28_" + k);
+      el.classList.remove("active", "active-ok");
+      if (k === m) el.classList.add(k === "caliper_cbct" ? "active-ok" : "active");
+    });
+    syncSplitButtons();
+    window.rebuild28Scene();
+  };
+
+  function syncSplitButtons() {
+    document.getElementById("spSingle").classList.toggle("active", st28.splitMode === "single");
+    document.getElementById("spModes").classList.toggle("active", st28.splitMode === "cbct_vs_ios");
+    document.getElementById("spBase").classList.toggle("active", st28.splitMode === "vs_base");
+  }
+
+  window.set28Split = function(mode) {
+    st28.splitMode = mode;
+    syncSplitButtons();
+    setTimeout(window.rebuild28Scene, 20);
+  };
+
+  window.setToothPalette = function(pal) {
+    st28.palette = pal;
+    document.getElementById("palNatural").classList.toggle("active", pal === "natural");
+    document.getElementById("palClass").classList.toggle("active", pal === "class");
+    document.getElementById("palClay").classList.toggle("active", pal === "clay");
+    window.rebuild28Scene();
+  };
+
+  window.toggleGhostUnselected = function() {
+    st28.ghostRest = !st28.ghostRest;
+    const b = document.getElementById("btnGhostRest");
+    b.classList.toggle("active", st28.ghostRest);
+    b.textContent = st28.ghostRest ? "X-Ray Context: On" : "X-Ray Context: Off";
+    window.rebuild28Scene();
+  };
+
+  window.toggleGoldHighlight = function() {
+    st28.goldHighlight = !st28.goldHighlight;
+    const b = document.getElementById("btnHiSelected");
+    b.classList.toggle("active", st28.goldHighlight);
+    b.textContent = st28.goldHighlight ? "Gold Focus: On" : "Gold Focus: Off";
+    window.rebuild28Scene();
+  };
+
+  window.onGhostAlpha = function(v) {
+    st28.ghostAlpha = parseFloat(v);
+    document.getElementById("lblGhostAlpha").textContent = st28.ghostAlpha.toFixed(2);
+    if (st28.ghostRest) window.rebuild28Scene();
+  };
+
+  // Build Bottom 28-FDI Odontogram Bar with Midline Hairline
+  const upOrder = [17,16,15,14,13,12,11, 21,22,23,24,25,26,27];
+  const loOrder = [47,46,45,44,43,42,41, 31,32,33,34,35,36,37];
+  function buildOdoRow(id, arr) {
+    const row = document.getElementById(id);
+    const refTeeth = SUBJECTS[STUDIO.defaultSubject].teeth;
+    arr.forEach((fdi, idx) => {
+      if (idx === 7) {
+        const ml = document.createElement("div");
+        ml.className = "odo-midline";
+        row.appendChild(ml);
+      }
+      const b = document.createElement("button");
+      b.className = "tooth-chip";
+      b.textContent = fdi;
+      b.dataset.fdi = String(fdi);
+      b.dataset.grp = refTeeth[String(fdi)].group;
+      b.dataset.tipTitle = `FDI ${fdi} · ${refTeeth[String(fdi)].title}`;
+      b.dataset.tipTag = "Click / Dbl-Click";
+      b.dataset.tipBody = `Click to inspect tooth telemetry; double-click to solo FDI ${fdi} in 3D (${refTeeth[String(fdi)].roots}).`;
+      b.onclick = () => {
+        st28.selFdi = String(fdi);
+        window.rebuild28Scene();
+      };
+      b.ondblclick = () => {
+        st28.selFdi = String(fdi);
+        st28.jaw = (st28.jaw === "solo") ? "both" : "solo";
+        shared28Cam.zoom = (st28.jaw === "solo") ? 13.5 : 36.5;
+        window.rebuild28Scene();
+      };
+      row.appendChild(b);
+    });
+  }
+  buildOdoRow("odoUpper", upOrder);
+  buildOdoRow("odoLower", loOrder);
+
+  // =========================================================================
+  // WORKSPACE 2: 6-WAY <21 µm EX-VIVO METROLOGY ARENA
+  // =========================================================================
+  const sharedArenaCam = { yaw: 0.42, pitch: 0.16, zoom: 13.0, panX: 0, panY: 0 };
+  const scArena = [0,1,2,3,4,5].map(i => createGLScene(document.getElementById("glAr"+i), document.getElementById("hudAr"+i), sharedArenaCam));
+  const arenaState = { idx: 0, shader: "error" };
+
+  const selAr = document.getElementById("selArenaTooth");
+  STUDIO.arena.forEach((item, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = item.title;
+    selAr.appendChild(opt);
+  });
+
+  window.loadArenaTooth = function(idx) {
+    arenaState.idx = parseInt(idx);
+    const item = STUDIO.arena[arenaState.idx];
+    const keys = ["gt", "dseg", "tf2", "tf3", "caliper_cbct", "caliper"];
+    keys.forEach((k, i) => {
+      const mInfo = item.models[k];
+      document.getElementById("arName"+i).textContent = mInfo.name;
+      document.getElementById("arStat"+i).textContent = mInfo.badge;
+      const isErr = (arenaState.shader === "error" && k !== "gt");
+      const obj = uploadPayloadToGL(scArena[i], mInfo.mesh, item.cej_vw, item.ax_vw, EDITORIAL_CLASS_COLORS.clay, isErr);
+      if (isErr) obj.shaderMode = 2.0;
+      else if (arenaState.shader === "natural" || (arenaState.shader === "error" && k === "gt")) obj.shaderMode = 0.0;
+      else obj.shaderMode = 1.0;
+      scArena[i].objects = [obj];
+    });
+
+    document.getElementById("teleTitle").textContent = item.title + " — Surface Error vs. <21 µm Ex-Vivo Truth";
+    const tbody = document.getElementById("teleBody");
+    tbody.innerHTML = "";
+    const mKeys = ["dseg", "tf2", "tf3", "caliper_cbct", "caliper"];
+    const validSt = mKeys.map(k => item.models[k].stats).filter(Boolean);
+    const bestFull = Math.min(...validSt.map(s => s.full_assd_um));
+    const bestRoot = Math.min(...validSt.map(s => s.root_assd_um));
+    const bestCrown = Math.min(...validSt.map(s => s.crown_err_um));
+    const bestBias = Math.min(...validSt.map(s => Math.abs(s.radial_bias_um)));
+    const bestDl = Math.min(...validSt.map(s => Math.abs(s.dl_apex_mm)));
+    const winStyle = ' style="color:#7bc4a4;font-weight:700;"';
+
+    const rowNames = {
+      dseg: "DentalSegmentator (16M, CBCT)",
+      tf2: "ToothFairy2 (31M, CBCT)",
+      tf3: "ToothFairy3 (102M, CBCT)",
+      caliper_cbct: "CALIPER (CBCT-Only, +0.134M)",
+      caliper: "CALIPER (+Pre-Op IOS, +0.134M)"
+    };
+
+    for (const k of mKeys) {
+      const st = item.models[k].stats;
+      if (!st) continue;
+      const tr = document.createElement("tr");
+      if (k === "caliper_cbct") tr.className = "hl-cal-cb";
+      if (k === "caliper") tr.className = "hl-cal-ios";
+      tr.innerHTML = `<td>${rowNames[k]}</td>` +
+        `<td${st.full_assd_um === bestFull ? winStyle : ""}>${st.full_assd_um.toFixed(1)} µm</td>` +
+        `<td${st.root_assd_um === bestRoot ? winStyle : ""}>${st.root_assd_um.toFixed(1)} µm</td>` +
+        `<td${st.crown_err_um === bestCrown ? winStyle : ""}>${st.crown_err_um.toFixed(1)} µm</td>` +
+        `<td${Math.abs(st.radial_bias_um) === bestBias ? winStyle : ""}>${(st.radial_bias_um >= 0 ? "+" : "") + st.radial_bias_um.toFixed(1)} µm</td>` +
+        `<td${Math.abs(st.dl_apex_mm) === bestDl ? winStyle : ""}>${(st.dl_apex_mm >= 0 ? "+" : "") + st.dl_apex_mm.toFixed(2)} mm</td>`;
+      tbody.appendChild(tr);
     }
     requestRenderAll();
-  });
-  canvas.addEventListener('contextmenu', e => e.preventDefault());
-  canvas.addEventListener('wheel', e => {
-    e.preventDefault(); cam.zoom = Math.max(3.5, Math.min(125.0, cam.zoom * (1 + e.deltaY * 0.001))); requestRenderAll();
-  }, {passive: false});
-  return { gl, canvas, hudCanvas, prog, locs, cam, objects: [], clipY: 999.0 };
-}
-
-function uploadPayloadToGL(scene, payload, rgbFunc) {
-  const gl = scene.gl;
-  let pos;
-  if (payload.ps) {
-    const posI16 = b64ToTyped(payload.v, Int16Array);
-    pos = new Float32Array(posI16.length);
-    const sc = payload.ps;
-    for (let i = 0; i < posI16.length; i++) pos[i] = posI16[i] * sc;
-  } else {
-    pos = b64ToTyped(payload.v, Float32Array);
-  }
-  const nrm8 = b64ToTyped(payload.n, Int8Array);
-  const nrm = new Float32Array(nrm8.length);
-  for (let i = 0; i < nrm8.length; i++) nrm[i] = nrm8[i] / 127.0;
-  const idx = b64ToTyped(payload.f, payload.u16 ? Uint16Array : Uint32Array);
-  const err = payload.e ? b64ToTyped(payload.e, Int16Array) : null;
-  const col = new Float32Array(payload.nv * 3);
-  for (let i = 0; i < payload.nv; i++) {
-    const c = rgbFunc(i, err ? err[i] : 0);
-    col[i*3] = c[0]; col[i*3+1] = c[1]; col[i*3+2] = c[2];
-  }
-  function mkBuf(target, arr) {
-    const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, arr, gl.STATIC_DRAW); return b;
-  }
-  return {
-    vbo: mkBuf(gl.ARRAY_BUFFER, pos),
-    nbo: mkBuf(gl.ARRAY_BUFFER, nrm),
-    cbo: mkBuf(gl.ARRAY_BUFFER, col),
-    ibo: mkBuf(gl.ELEMENT_ARRAY_BUFFER, idx),
-    count: idx.length,
-    idxType: payload.u16 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT,
-    err, nv: payload.nv, offset: [0,0,0], visible: true, highlight: 0.0
-  };
-}
-
-function orthoProj(halfH, aspect, near, far) {
-  const h = halfH, w = halfH * aspect;
-  return new Float32Array([
-    1/w, 0, 0, 0,
-    0, 1/h, 0, 0,
-    0, 0, -2/(far-near), 0,
-    0, 0, -(far+near)/(far-near), 1
-  ]);
-}
-
-function viewMatrix(cam) {
-  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-  return new Float32Array([
-    cy, sy*sp, -sy*cp, 0,
-    0, cp, sp, 0,
-    sy, -cy*sp, cy*cp, 0,
-    cam.panX, cam.panY, -60.0, 1
-  ]);
-}
-
-function drawPhysicalScaleAndGridOverlay(scene) {
-  const hud = scene.hudCanvas;
-  if (!hud) return;
-  const dpr = window.devicePixelRatio || 1;
-  const cssW = Math.max(2, hud.clientWidth), cssH = Math.max(2, hud.clientHeight);
-  const w = Math.floor(cssW * dpr), h = Math.floor(cssH * dpr);
-  if (hud.width !== w || hud.height !== h) { hud.width = w; hud.height = h; }
-  const ctx = hud.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, cssW, cssH);
-  if (scaleMode === 0) return;
-
-  const pxPerMm = cssH / (2.0 * scene.cam.zoom);
-
-  if (scaleMode === 2) {
-    const cx = cssW * 0.5 + scene.cam.panX * pxPerMm;
-    const cy = cssH * 0.5 - scene.cam.panY * pxPerMm;
-    if (pxPerMm >= 14.0) {
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      const step1 = pxPerMm;
-      for (let x = cx % step1; x < cssW; x += step1) { ctx.moveTo(x, 0); ctx.lineTo(x, cssH); }
-      for (let y = cy % step1; y < cssH; y += step1) { ctx.moveTo(0, y); ctx.lineTo(cssW, y); }
-      ctx.stroke();
-    }
-    const step5 = 5.0 * pxPerMm;
-    if (step5 >= 14.0) {
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.10)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = ((cx % step5) + step5) % step5; x < cssW; x += step5) { ctx.moveTo(x, 0); ctx.lineTo(x, cssH); }
-      for (let y = ((cy % step5) + step5) % step5; y < cssH; y += step5) { ctx.moveTo(0, y); ctx.lineTo(cssW, y); }
-      ctx.stroke();
-    }
-  }
-
-  const candidatesMm = [1, 2, 5, 10, 15, 20, 25, 30];
-  let barMm = 10;
-  for (const c of candidatesMm) {
-    barMm = c;
-    if (c * pxPerMm >= 74) break;
-  }
-  const barPx = barMm * pxPerMm;
-  const voxPx = Math.max(1.5, 0.25 * pxPerMm);
-
-  const padR = 12, padB = 10;
-  const boxW = Math.max(barPx + 24, 142);
-  const boxH = 42;
-  const bx = cssW - boxW - padR, by = cssH - boxH - padB;
-
-  ctx.fillStyle = 'rgba(11, 16, 27, 0.84)';
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.roundRect ? ctx.roundRect(bx, by, boxW, boxH, 7) : ctx.rect(bx, by, boxW, boxH);
-  ctx.fill(); ctx.stroke();
-
-  const x0 = bx + (boxW - barPx) * 0.5;
-  const yBar = by + 17;
-  ctx.strokeStyle = '#f8fafc';
-  ctx.lineWidth = 2.1;
-  ctx.beginPath();
-  ctx.moveTo(x0, yBar - 4.5); ctx.lineTo(x0, yBar + 4.5);
-  ctx.moveTo(x0, yBar); ctx.lineTo(x0 + barPx, yBar);
-  ctx.moveTo(x0 + barPx, yBar - 4.5); ctx.lineTo(x0 + barPx, yBar + 4.5);
-  ctx.stroke();
-
-  const subStepMm = barMm <= 5 ? 1 : (barMm <= 15 ? 1 : 5);
-  ctx.lineWidth = 1.0;
-  ctx.strokeStyle = 'rgba(203, 213, 225, 0.75)';
-  ctx.beginPath();
-  for (let m = subStepMm; m < barMm; m += subStepMm) {
-    const xt = x0 + m * pxPerMm;
-    const th = (m % 5 === 0) ? 3.8 : 2.3;
-    ctx.moveTo(xt, yBar - th); ctx.lineTo(xt, yBar + th);
-  }
-  ctx.stroke();
-
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 10.8px Segoe UI, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`${barMm} mm`, x0 + barPx * 0.5, by + 11);
-
-  const vx0 = bx + 10, vy = by + 32.5;
-  ctx.fillStyle = '#10b981';
-  ctx.fillRect(vx0, vy - 3, voxPx, 4.2);
-  ctx.fillStyle = '#a7f3d0';
-  ctx.font = '600 9.8px Segoe UI, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(`1 Voxel = 250 µm`, vx0 + voxPx + 6, vy + 2.2);
-}
-
-function renderScene(scene) {
-  const gl = scene.gl, cv = scene.canvas;
-  const dpr = window.devicePixelRatio || 1;
-  const w = Math.max(2, Math.floor(cv.clientWidth * dpr)), h = Math.max(2, Math.floor(cv.clientHeight * dpr));
-  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-  gl.viewport(0, 0, w, h);
-  gl.clearColor(0.0, 0.0, 0.0, 0.0);
-  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.enable(gl.DEPTH_TEST);
-  gl.useProgram(scene.prog);
-  const L = scene.locs;
-  gl.uniformMatrix4fv(L.uProj, false, orthoProj(scene.cam.zoom, w / h, -160.0, 260.0));
-  gl.uniformMatrix4fv(L.uView, false, viewMatrix(scene.cam));
-  gl.uniform1f(L.uClipY, scene.clipY);
-
-  for (const obj of scene.objects) {
-    if (!obj.visible) continue;
-    gl.uniform3fv(L.uOffset, obj.offset);
-    gl.uniform1f(L.uHighlight, obj.highlight || 0.0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, obj.vbo); gl.enableVertexAttribArray(L.aPos); gl.vertexAttribPointer(L.aPos, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, obj.nbo); gl.enableVertexAttribArray(L.aNrm); gl.vertexAttribPointer(L.aNrm, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, obj.cbo); gl.enableVertexAttribArray(L.aCol); gl.vertexAttribPointer(L.aCol, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, obj.ibo);
-    gl.drawElements(gl.TRIANGLES, obj.count, obj.idxType, 0);
-  }
-  drawPhysicalScaleAndGridOverlay(scene);
-}
-
-// ---------------- TAB 1: 28-TOOTH MULTI-SUBJECT & 5-MODEL EXPLORER ----------------
-const shared28Cam = { yaw: 0.26, pitch: 0.15, zoom: 38.0, panX: 0, panY: 0 };
-const sc28 = createGLScene(document.getElementById('gl28'), document.getElementById('hud28'), shared28Cam);
-const sc28Cmp = createGLScene(document.getElementById('gl28Cmp'), document.getElementById('hud28Cmp'), shared28Cam);
-
-let st28 = {
-  subj: DATA.defaultSubject,
-  model: 'caliper',
-  activeCalMode: 'caliper',
-  cmpBaseline: 'tf3',
-  splitMode: 'single', // 'single' | 'cbct_vs_ios' | 'vs_base'
-  color: 'class',
-  jaw: 'both',
-  selFdi: '14'
-};
-
-const bank28Main = {};
-const bank28Cmp = {};
-const ALL_28_MODEL_KEYS = ['caliper_cbct', 'caliper', 'tf3', 'tf2', 'dseg'];
-
-function ensureSubjectUploaded(sid) {
-  if (bank28Main[sid]) return;
-  bank28Main[sid] = { caliper_cbct: {}, caliper: {}, tf3: {}, tf2: {}, dseg: {} };
-  bank28Cmp[sid] = { caliper_cbct: {}, caliper: {}, tf3: {}, tf2: {}, dseg: {} };
-  const teeth = DATA.subjects[sid].teeth;
-  for (const fdi of Object.keys(teeth)) {
-    const d = teeth[fdi];
-    for (const mk of ALL_28_MODEL_KEYS) {
-      bank28Main[sid][mk][fdi] = uploadPayloadToGL(sc28, d[mk], () => CLASS_COLORS[d.group]);
-      bank28Cmp[sid][mk][fdi] = uploadPayloadToGL(sc28Cmp, d[mk], () => CLASS_COLORS[d.group]);
-    }
-  }
-}
-
-function populateSceneObjects28(scene, bankForModel, teeth, bite, expl) {
-  scene.objects = [];
-  for (const fdi of Object.keys(teeth)) {
-    const d = teeth[fdi];
-    const obj = bankForModel[fdi];
-    const col = st28.color === 'ivory' ? CLASS_COLORS.ivory : CLASS_COLORS[d.group];
-    const cArr = new Float32Array(obj.nv * 3);
-    for (let i = 0; i < obj.nv; i++) { cArr[i*3]=col[0]; cArr[i*3+1]=col[1]; cArr[i*3+2]=col[2]; }
-    scene.gl.bindBuffer(scene.gl.ARRAY_BUFFER, obj.cbo);
-    scene.gl.bufferData(scene.gl.ARRAY_BUFFER, cArr, scene.gl.STATIC_DRAW);
-
-    const cx = d.centroid[0], cz = d.centroid[2];
-    const rn = Math.hypot(cx, cz) + 1e-6;
-    const dy = (d.jaw === 'upper' ? 0.5 * bite : -0.5 * bite);
-    obj.offset = [(cx / rn) * expl, dy, (cz / rn) * expl];
-    obj.visible = (st28.jaw === 'both') || (st28.jaw === d.jaw) || (st28.jaw === 'solo' && fdi === st28.selFdi);
-    obj.highlight = (fdi === st28.selFdi && st28.jaw !== 'solo') ? 1.0 : 0.0;
-    scene.objects.push(obj);
-  }
-}
-
-function rebuild28Scene() {
-  ensureSubjectUploaded(st28.subj);
-  const teeth = DATA.subjects[st28.subj].teeth;
-  const bite = parseFloat(document.getElementById('rngBite').value);
-  const expl = parseFloat(document.getElementById('rngExplode').value);
-  const clip = parseFloat(document.getElementById('rngClip28').value);
-  const clipVal = clip >= 31.5 ? 999.0 : clip;
-  sc28.clipY = clipVal; sc28Cmp.clipY = clipVal;
-
-  document.getElementById('lblBite').textContent = bite.toFixed(1) + ' mm';
-  document.getElementById('lblExplode').textContent = expl.toFixed(1) + ' mm';
-  document.getElementById('lblClip28').textContent = clip >= 31.5 ? 'Off' : (clip.toFixed(1) + ' mm');
-
-  let leftModel = st28.model;
-  let rightModel = st28.cmpBaseline;
-  if (st28.splitMode === 'cbct_vs_ios') {
-    leftModel = 'caliper_cbct';
-    rightModel = 'caliper';
-  } else if (st28.splitMode === 'vs_base') {
-    leftModel = st28.activeCalMode;
-    rightModel = st28.cmpBaseline;
-  }
-
-  const baseShort = { tf3: 'TF3', tf2: 'TF2', dseg: 'DSeg' }[st28.cmpBaseline] || 'TF3';
-  document.getElementById('btn28SplitBase').textContent = 'Split vs ' + baseShort;
-
-  populateSceneObjects28(sc28, bank28Main[st28.subj][leftModel], teeth, bite, expl);
-  document.getElementById('bdg28MainTitle').textContent = MODEL_LABELS[leftModel];
-  document.getElementById('bdg28MainSub').textContent = DATA.subjects[st28.subj].title;
-
-  const cmpPane = document.getElementById('pane28Cmp');
-  if (st28.splitMode !== 'single') {
-    cmpPane.style.display = 'block';
-    populateSceneObjects28(sc28Cmp, bank28Cmp[st28.subj][rightModel], teeth, bite, expl);
-    document.getElementById('bdg28CmpTitle').textContent = MODEL_LABELS[rightModel];
-    document.getElementById('bdg28CmpSub').textContent = st28.splitMode === 'cbct_vs_ios'
-      ? 'Bimodal Optical-Crown Upgrade (+Pre-Op IOS) vs. Unimodal CBCT-Only'
-      : 'Synchronized Lockstep Comparison vs. ' + MODEL_LABELS[leftModel].split(' ·')[0];
-  } else {
-    cmpPane.style.display = 'none';
-  }
-
-  const sel = teeth[st28.selFdi];
-  const useCb = (leftModel === 'caliper_cbct');
-  document.getElementById('infFdi').textContent = st28.subj + ' · FDI ' + sel.fdi;
-  document.getElementById('infCls').textContent = sel.title;
-  document.getElementById('infRoot').textContent = sel.roots;
-  document.getElementById('infDim').textContent = (useCb ? sel.dim_cbct_mm : sel.dim_mm).join(' × ') + ' mm';
-  document.getElementById('infVol').textContent = (useCb ? sel.vol_cbct_mm3 : sel.vol_mm3) + ' mm³';
-  document.querySelectorAll('.fdi-pill').forEach(el => el.classList.toggle('sel', el.dataset.fdi === st28.selFdi));
-
-  renderScene(sc28);
-  if (st28.splitMode !== 'single') renderScene(sc28Cmp);
-}
-
-function set28Subject(sid) { st28.subj = sid; rebuild28Scene(); }
-function set28Model(m) {
-  st28.model = m;
-  if (m === 'caliper' || m === 'caliper_cbct') st28.activeCalMode = m;
-  else st28.cmpBaseline = m;
-  if (st28.splitMode === 'cbct_vs_ios' && (m === 'tf3' || m === 'tf2' || m === 'dseg')) {
-    st28.splitMode = 'vs_base';
-  }
-  ALL_28_MODEL_KEYS.forEach(k => {
-    const el = document.getElementById('btn28_'+k);
-    el.classList.remove('on', 'on-blue');
-    if (k === m) el.classList.add(k === 'caliper_cbct' ? 'on-blue' : 'on');
-  });
-  document.getElementById('btn28Single').classList.toggle('on', st28.splitMode === 'single');
-  document.getElementById('btn28SplitModes').classList.toggle('on-blue', st28.splitMode === 'cbct_vs_ios');
-  document.getElementById('btn28SplitBase').classList.toggle('on', st28.splitMode === 'vs_base');
-  rebuild28Scene();
-}
-function set28Split(mode) {
-  st28.splitMode = mode;
-  document.getElementById('btn28Single').classList.toggle('on', mode === 'single');
-  document.getElementById('btn28SplitModes').classList.toggle('on-blue', mode === 'cbct_vs_ios');
-  document.getElementById('btn28SplitBase').classList.toggle('on', mode === 'vs_base');
-  setTimeout(rebuild28Scene, 20);
-}
-function set28Color(c) {
-  st28.color = c;
-  document.getElementById('btn28Class').classList.toggle('on', c==='class');
-  document.getElementById('btn28Ivory').classList.toggle('on', c==='ivory');
-  rebuild28Scene();
-}
-function set28Jaw(j) {
-  st28.jaw = j;
-  if (j === 'solo') shared28Cam.zoom = 13.5;
-  else if (shared28Cam.zoom < 20.0) shared28Cam.zoom = 38.0;
-  rebuild28Scene();
-}
-
-const upOrder = [17,16,15,14,13,12,11, 21,22,23,24,25,26,27];
-const loOrder = [47,46,45,44,43,42,41, 31,32,33,34,35,36,37];
-function buildOdoRow(id, arr) {
-  const row = document.getElementById(id);
-  const refTeeth = DATA.subjects[DATA.defaultSubject].teeth;
-  arr.forEach((fdi, idx) => {
-    if (idx === 7) { const sp = document.createElement('div'); sp.style.width='10px'; row.appendChild(sp); }
-    const b = document.createElement('button');
-    b.className = 'fdi-pill'; b.textContent = fdi; b.dataset.fdi = String(fdi);
-    b.dataset.grp = refTeeth[String(fdi)].group;
-    b.onclick = () => { st28.selFdi = String(fdi); rebuild28Scene(); };
-    row.appendChild(b);
-  });
-}
-buildOdoRow('odoUpper', upOrder);
-buildOdoRow('odoLower', loOrder);
-
-// ---------------- TAB 2: 6-WAY SYNCHRONIZED EX-VIVO METROLOGY ARENA ----------------
-const sharedArenaCam = { yaw: 0.42, pitch: 0.16, zoom: 13.0, panX: 0, panY: 0 };
-const scArena = [0,1,2,3,4,5].map(i => createGLScene(document.getElementById('glAr'+i), document.getElementById('hudAr'+i), sharedArenaCam));
-let arenaState = { idx: 0, mode: 'error' };
-const selAr = document.getElementById('selArenaTooth');
-DATA.arena.forEach((item, idx) => {
-  const opt = document.createElement('option'); opt.value = idx; opt.textContent = item.title; selAr.appendChild(opt);
-});
-
-function loadArenaTooth(idx) {
-  arenaState.idx = parseInt(idx);
-  const item = DATA.arena[arenaState.idx];
-  const keys = ['gt', 'tf2', 'tf3', 'dseg', 'caliper_cbct', 'caliper'];
-  keys.forEach((k, i) => {
-    const mInfo = item.models[k];
-    document.getElementById('arName'+i).textContent = mInfo.name;
-    document.getElementById('arStat'+i).textContent = mInfo.badge;
-    const obj = uploadPayloadToGL(scArena[i], mInfo.mesh, (_, errUm) => {
-      if (arenaState.mode === 'ivory' || k === 'gt') return CLASS_COLORS.ivory;
-      return errorUmToRGB(errUm);
-    });
-    scArena[i].objects = [obj];
-  });
-
-  document.getElementById('teleTitle').textContent = item.title + ' — Surface Error vs. <21 µm Ex-Vivo Truth (Lower / Closer to 0 = Better)';
-  const tbody = document.getElementById('teleBody');
-  tbody.innerHTML = '';
-  const mKeys = ['dseg', 'tf2', 'tf3', 'caliper_cbct', 'caliper'];
-  const validSt = mKeys.map(k => item.models[k].stats).filter(Boolean);
-  const bestFull = Math.min(...validSt.map(s => s.full_assd_um));
-  const bestRoot = Math.min(...validSt.map(s => s.root_assd_um));
-  const bestCrown = Math.min(...validSt.map(s => s.crown_err_um));
-  const bestBias = Math.min(...validSt.map(s => Math.abs(s.radial_bias_um)));
-  const bestDl = Math.min(...validSt.map(s => Math.abs(s.dl_apex_mm)));
-  const winStyle = ' style="color:#34d399;font-weight:800;"';
-
-  const rowNames = {
-    dseg: 'DentalSegmentator (CBCT-Only)',
-    tf2: 'ToothFairy2 (31M, CBCT-Only)',
-    tf3: 'ToothFairy3 (102M, CBCT-Only)',
-    caliper_cbct: 'CALIPER (CBCT-Only, +0.134M)',
-    caliper: 'CALIPER (+Pre-Op IOS, +0.134M)'
   };
 
-  for (const k of mKeys) {
-    const mInfo = item.models[k];
-    const st = mInfo.stats;
-    if (!st) continue;
-    const tr = document.createElement('tr');
-    if (k === 'caliper_cbct') tr.className = 'hl-cal-cb';
-    if (k === 'caliper') tr.className = 'hl-cal-ios';
-    tr.innerHTML = `<td>${rowNames[k]}</td>` +
-      `<td${st.full_assd_um === bestFull ? winStyle : ''}>${st.full_assd_um.toFixed(1)} µm</td>` +
-      `<td${st.root_assd_um === bestRoot ? winStyle : ''}>${st.root_assd_um.toFixed(1)} µm</td>` +
-      `<td${st.crown_err_um === bestCrown ? winStyle : ''}>${st.crown_err_um.toFixed(1)} µm</td>` +
-      `<td${Math.abs(st.radial_bias_um) === bestBias ? winStyle : ''}>${(st.radial_bias_um >= 0 ? '+' : '') + st.radial_bias_um.toFixed(1)} µm</td>` +
-      `<td${Math.abs(st.dl_apex_mm) === bestDl ? winStyle : ''}>${(st.dl_apex_mm >= 0 ? '+' : '') + st.dl_apex_mm.toFixed(2)} mm</td>`;
-    tbody.appendChild(tr);
+  window.setArenaShader = function(sh) {
+    arenaState.shader = sh;
+    document.getElementById("arShErr").classList.toggle("active", sh === "error");
+    document.getElementById("arShNat").classList.toggle("active", sh === "natural");
+    document.getElementById("arShClay").classList.toggle("active", sh === "clay");
+    window.loadArenaTooth(arenaState.idx);
+  };
+
+  window.updateArenaClip = function() {
+    const v = parseFloat(document.getElementById("rngClipAr").value);
+    document.getElementById("lblClipAr").textContent = v >= 12.8 ? "Full Tooth" : ("Y ≤ " + v.toFixed(1) + " mm");
+    scArena.forEach(s => { s.cutY = v >= 12.8 ? 999.0 : v; });
+    requestRenderAll();
+  };
+
+  window.resetArenaCam = function(yaw, pitch) {
+    sharedArenaCam.yaw = yaw; sharedArenaCam.pitch = pitch;
+    sharedArenaCam.panX = 0; sharedArenaCam.panY = 0;
+    requestRenderAll();
+  };
+
+  // =========================================================================
+  // WORKSPACE 3: LOCAL BINARY .STL CAD INSPECTOR
+  // =========================================================================
+  const scStl = createGLScene(document.getElementById("glStl"), document.getElementById("hudStl"), { yaw: 0.45, pitch: 0.18, zoom: 13.5, panX: 0, panY: 0 });
+  function loadDefaultStl() {
+    const item = STUDIO.arena[0];
+    const m = item.models.caliper.mesh;
+    const obj = uploadPayloadToGL(scStl, m, item.cej_vw, item.ax_vw, EDITORIAL_CLASS_COLORS.clay, false);
+    obj.shaderMode = 0.0;
+    scStl.objects = [obj];
+    document.getElementById("stlTri").textContent = m.nf.toLocaleString();
+    document.getElementById("stlBox").textContent = item.length_mm + " mm axial";
   }
-  requestRenderAll();
-}
-function setArenaMode(m) {
-  arenaState.mode = m;
-  document.getElementById('btnArErr').classList.toggle('on', m==='error');
-  document.getElementById('btnArIvory').classList.toggle('on', m==='ivory');
-  loadArenaTooth(arenaState.idx);
-}
-function updateArenaClip() {
-  const v = parseFloat(document.getElementById('rngClipAr').value);
-  document.getElementById('lblClipAr').textContent = v >= 12.8 ? 'Full Tooth' : ('Y <= ' + v.toFixed(1) + ' mm');
-  scArena.forEach(s => s.clipY = v >= 12.8 ? 999.0 : v);
-  requestRenderAll();
-}
-function resetArenaCam(yaw, pitch) {
-  sharedArenaCam.yaw = yaw; sharedArenaCam.pitch = pitch; sharedArenaCam.panX = 0; sharedArenaCam.panY = 0;
-  requestRenderAll();
-}
 
-// ---------------- TAB 3: LOCAL BINARY/ASCII .STL INSPECTOR ----------------
-const scStl = createGLScene(document.getElementById('glStl'), document.getElementById('hudStl'), { yaw: 0.45, pitch: 0.2, zoom: 13.5, panX: 0, panY: 0 });
-function loadDefaultStlTab() {
-  const item = DATA.arena[0].models.caliper_cbct;
-  scStl.objects = [uploadPayloadToGL(scStl, item.mesh, () => CLASS_COLORS.ivory)];
-  document.getElementById('stlTri').textContent = item.mesh.nf.toLocaleString();
-  document.getElementById('stlBox').textContent = DATA.arena[0].length_mm + ' mm axial';
-}
-
-function handleStlFile(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const buf = e.target.result;
-    const dv = new DataView(buf);
-    const nTri = dv.getUint32(80, true);
-    if (84 + nTri * 50 === buf.byteLength) {
-      const pos = new Float32Array(nTri * 9);
-      const nrm = new Float32Array(nTri * 9);
-      const col = new Float32Array(nTri * 9);
-      const idx = new Uint32Array(nTri * 3);
-      let xmin=1e9,xmax=-1e9,ymin=1e9,ymax=-1e9,zmin=1e9,zmax=-1e9;
-      let off = 84;
-      for (let t = 0; t < nTri; t++) {
-        const nx = dv.getFloat32(off, true), ny = dv.getFloat32(off+4, true), nz = dv.getFloat32(off+8, true); off += 12;
-        for (let k = 0; k < 3; k++) {
-          const vx = dv.getFloat32(off, true), vy = dv.getFloat32(off+4, true), vz = dv.getFloat32(off+8, true); off += 12;
-          const vi = t*3 + k;
-          pos[vi*3]=vx; pos[vi*3+1]=vz; pos[vi*3+2]=-vy;
-          nrm[vi*3]=nx; nrm[vi*3+1]=nz; nrm[vi*3+2]=-ny;
-          col[vi*3]=0.96; col[vi*3+1]=0.945; col[vi*3+2]=0.90;
-          idx[vi]=vi;
-          xmin=Math.min(xmin,vx); xmax=Math.max(xmax,vx);
-          ymin=Math.min(ymin,vy); ymax=Math.max(ymax,vy);
-          zmin=Math.min(zmin,vz); zmax=Math.max(zmax,vz);
+  window.handleStlFile = function(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const buf = e.target.result;
+      const dv = new DataView(buf);
+      const nTri = dv.getUint32(80, true);
+      if (84 + nTri * 50 === buf.byteLength) {
+        const pos = new Float32Array(nTri * 9);
+        const nrm = new Float32Array(nTri * 9);
+        const col = new Float32Array(nTri * 9);
+        const idx = new Uint32Array(nTri * 3);
+        let xmin=1e9,xmax=-1e9,ymin=1e9,ymax=-1e9,zmin=1e9,zmax=-1e9;
+        let off = 84;
+        for (let t = 0; t < nTri; t++) {
+          const nx = dv.getFloat32(off, true), ny = dv.getFloat32(off+4, true), nz = dv.getFloat32(off+8, true); off += 12;
+          for (let k = 0; k < 3; k++) {
+            const vx = dv.getFloat32(off, true), vy = dv.getFloat32(off+4, true), vz = dv.getFloat32(off+8, true); off += 12;
+            const vi = t*3 + k;
+            pos[vi*3]=vx; pos[vi*3+1]=vz; pos[vi*3+2]=-vy;
+            nrm[vi*3]=nx; nrm[vi*3+1]=nz; nrm[vi*3+2]=-ny;
+            col[vi*3]=0.92; col[vi*3+1]=0.91; col[vi*3+2]=0.89;
+            idx[vi]=vi;
+            xmin=Math.min(xmin,vx); xmax=Math.max(xmax,vx);
+            ymin=Math.min(ymin,vy); ymax=Math.max(ymax,vy);
+            zmin=Math.min(zmin,vz); zmax=Math.max(zmax,vz);
+          }
+          off += 2;
         }
-        off += 2;
+        const cx=(xmin+xmax)/2, cy=(zmin+zmax)/2, cz=-(ymin+ymax)/2;
+        for (let i=0; i<nTri*3; i++) { pos[i*3]-=cx; pos[i*3+1]-=cy; pos[i*3+2]-=cz; }
+        const gl = scStl.gl;
+        function mk(tgt, arr) { const b=gl.createBuffer(); gl.bindBuffer(tgt,b); gl.bufferData(tgt,arr,gl.STATIC_DRAW); return b; }
+        scStl.objects = [{
+          vbo: mk(gl.ARRAY_BUFFER, pos), nbo: mk(gl.ARRAY_BUFFER, nrm), cbo: mk(gl.ARRAY_BUFFER, col),
+          ibo: mk(gl.ELEMENT_ARRAY_BUFFER, idx), count: idx.length, idxType: gl.UNSIGNED_INT,
+          cejPt: new Float32Array([0,0,0]), corAxis: new Float32Array([0,1,0]),
+          baseColor: new Float32Array(EDITORIAL_CLASS_COLORS.clay), shaderMode: 1.0,
+          offset:[0,0,0], alpha:1.0, visible:true, highlight:0
+        }];
+        const dx=(xmax-xmin).toFixed(1), dy=(ymax-ymin).toFixed(1), dz=(zmax-zmin).toFixed(1);
+        scStl.cam.zoom = Math.max(dx, dy, dz) * 0.72;
+        document.getElementById("stlName").textContent = file.name;
+        document.getElementById("stlTri").textContent = nTri.toLocaleString();
+        document.getElementById("stlBox").textContent = `${dx} × ${dy} × ${dz} mm`;
+        renderScene(scStl);
       }
-      const cx=(xmin+xmax)/2, cy=(zmin+zmax)/2, cz=-(ymin+ymax)/2;
-      for (let i=0; i<nTri*3; i++) { pos[i*3]-=cx; pos[i*3+1]-=cy; pos[i*3+2]-=cz; }
-      const gl = scStl.gl;
-      function mk(tgt, arr) { const b=gl.createBuffer(); gl.bindBuffer(tgt,b); gl.bufferData(tgt,arr,gl.STATIC_DRAW); return b; }
-      scStl.objects = [{
-        vbo: mk(gl.ARRAY_BUFFER, pos), nbo: mk(gl.ARRAY_BUFFER, nrm), cbo: mk(gl.ARRAY_BUFFER, col),
-        ibo: mk(gl.ELEMENT_ARRAY_BUFFER, idx), count: idx.length, idxType: gl.UNSIGNED_INT,
-        offset:[0,0,0], visible:true, highlight:0
-      }];
-      const dx=(xmax-xmin).toFixed(1), dy=(ymax-ymin).toFixed(1), dz=(zmax-zmin).toFixed(1);
-      scStl.cam.zoom = Math.max(dx, dy, dz) * 0.72;
-      document.getElementById('stlName').textContent = file.name;
-      document.getElementById('stlTri').textContent = nTri.toLocaleString();
-      document.getElementById('stlBox').textContent = `${dx} × ${dy} × ${dz} mm`;
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  const dropEl = document.getElementById("dropStl");
+  dropEl.addEventListener("dragover", e => { e.preventDefault(); });
+  dropEl.addEventListener("drop", e => { e.preventDefault(); if (e.dataTransfer.files.length) window.handleStlFile(e.dataTransfer.files[0]); });
+
+  // =========================================================================
+  // GLOBAL WORKSPACE & RENDER DISPATCH
+  // =========================================================================
+  window.cycleScaleMode = function() {
+    scaleMode = (scaleMode + 2) % 3;
+    const b = document.getElementById("btnScale");
+    b.classList.toggle("on", scaleMode > 0);
+    b.textContent = ["Scale: Off", "Scale Bar", "Scale & Grid"][scaleMode];
+    requestRenderAll();
+  };
+
+  window.switchWorkspace = function(wsId, btn) {
+    document.querySelectorAll(".studio-body").forEach(el => el.classList.remove("active"));
+    ["tabBtn28", "tabBtnArena", "tabBtnStl"].forEach(id => document.getElementById(id).classList.remove("active"));
+    document.getElementById(wsId).classList.add("active");
+    btn.classList.add("active");
+    setTimeout(requestRenderAll, 25);
+  };
+
+  function requestRenderAll() {
+    if (document.getElementById("ws28").classList.contains("active")) {
+      renderScene(sc28);
+      if (st28.splitMode !== "single") renderScene(sc28Cmp);
+    } else if (document.getElementById("wsArena").classList.contains("active")) {
+      scArena.forEach(renderScene);
+    } else if (document.getElementById("wsStl").classList.contains("active")) {
       renderScene(scStl);
     }
-  };
-  reader.readAsArrayBuffer(file);
-}
-
-const dropEl = document.getElementById('dropStl');
-dropEl.addEventListener('dragover', e => { e.preventDefault(); dropEl.style.borderColor='#10b981'; });
-dropEl.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) handleStlFile(e.dataTransfer.files[0]); });
-
-function switchTab(id, btn) {
-  document.querySelectorAll('.workspace').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-  setTimeout(requestRenderAll, 30);
-}
-
-function requestRenderAll() {
-  if (document.getElementById('tab28').classList.contains('active')) {
-    renderScene(sc28);
-    if (st28.splitMode !== 'single') renderScene(sc28Cmp);
   }
-  if (document.getElementById('tabArena').classList.contains('active')) scArena.forEach(renderScene);
-  if (document.getElementById('tabSTL').classList.contains('active')) renderScene(scStl);
-}
-window.addEventListener('resize', requestRenderAll);
+  window.addEventListener("resize", requestRenderAll);
 
-rebuild28Scene();
-loadArenaTooth(0);
-loadDefaultStlTab();
+  // =========================================================================
+  // SEMI-TRANSPARENT FROSTED-GLASS HOVER TOOLTIP CONTROLLER (v3)
+  // =========================================================================
+  (function initStudioHoverTooltips() {
+    const tipEl = document.getElementById("studioHoverTip");
+    const tTitle = document.getElementById("ttTitle");
+    const tTag = document.getElementById("ttTag");
+    const tBody = document.getElementById("ttBody");
+    let activeTarget = null;
+
+    function positionTip(clientX, clientY) {
+      const pad = 14;
+      const rect = tipEl.getBoundingClientRect();
+      let x = clientX + 14;
+      let y = clientY + 16;
+      if (x + rect.width + pad > window.innerWidth) x = Math.max(pad, clientX - rect.width - 12);
+      if (y + rect.height + pad > window.innerHeight) y = Math.max(pad, clientY - rect.height - 12);
+      tipEl.style.left = x + "px";
+      tipEl.style.top = y + "px";
+    }
+
+    document.addEventListener("mouseover", e => {
+      const tgt = e.target.closest("[data-tip-title]");
+      if (!tgt) {
+        if (activeTarget) {
+          activeTarget = null;
+          tipEl.classList.remove("visible");
+        }
+        return;
+      }
+      activeTarget = tgt;
+      if (tgt.classList.contains("tooth-chip") && SUBJECTS[st28.subj] && SUBJECTS[st28.subj].teeth[tgt.dataset.fdi]) {
+        const td = SUBJECTS[st28.subj].teeth[tgt.dataset.fdi];
+        tTitle.textContent = `${st28.subj} · FDI ${td.fdi} (${td.title})`;
+        tTag.textContent = td.roots;
+        tTag.style.display = "inline-block";
+        tBody.textContent = `Volume: ${td.vol_mm3.toFixed(1)} mm³ · Pathway: ${td.pathway}. Click to select; double-click to solo.`;
+      } else {
+        tTitle.textContent = tgt.dataset.tipTitle || "";
+        tTag.textContent = tgt.dataset.tipTag || "";
+        tTag.style.display = tgt.dataset.tipTag ? "inline-block" : "none";
+        tBody.textContent = tgt.dataset.tipBody || "";
+      }
+      tipEl.classList.add("visible");
+      positionTip(e.clientX, e.clientY);
+    });
+
+    document.addEventListener("mousemove", e => {
+      if (activeTarget && tipEl.classList.contains("visible")) {
+        positionTip(e.clientX, e.clientY);
+      }
+    });
+
+    document.addEventListener("mousedown", () => {
+      tipEl.classList.remove("visible");
+    });
+  })();
+
+  window.rebuild28Scene();
+  window.loadArenaTooth(0);
+  loadDefaultStl();
+})();
 </script>
 </body>
 </html>

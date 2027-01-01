@@ -14,7 +14,7 @@
 
 👉 **Launch directly in your browser (Zero-CDN, Zero-Install):** **[`https://lvziming0825.github.io/CALIPER-3D/`](https://lvziming0825.github.io/CALIPER-3D/)**
 
-- **Tab 1 — Full-Dentition 28-Tooth Watertight `.STL` CAD Explorer (`FDI 11–47`):** Toggle and lockstep-split between **standalone unimodal `CALIPER (CBCT-Only, 0% IOS)`**, **bimodal `CALIPER (+Pre-Op IOS)`**, `ToothFairy3 (102M)`, `ToothFairy2 (31M)`, and `DentalSegmentator` across complete bracket-free 28-tooth permanent dentitions with real-time occlusal bite opening, interproximal radial CAD explosion, and zoom-calibrated physical millimeter / `250 µm` CBCT-voxel scale bars.
+- **Tab 1 — Full-Dentition 28-Tooth Watertight `.STL` CAD Studio (`All 8 Cohort-8 Subjects × FDI 11–47`):** Switch across **all 8 Cohort-8 patients (`Subj_0001–Subj_0008`)** and lockstep-split between **standalone unimodal `CALIPER (CBCT-Only, 0% IOS)`**, **bimodal `CALIPER (+Pre-Op IOS)`**, `ToothFairy3 (102M)`, `ToothFairy2 (31M)`, and `DentalSegmentator` across complete 28-tooth permanent dentitions with interactive 2D occlusal gimbal opening, interproximal radial CAD explosion, C∞ CEJ enamel–cementum shading, frosted-glass hover explanations, and zoom-calibrated physical millimeter scale bars.
 - **Tab 2 — 6-Way `<21 µm` Ex-Vivo Metrology Arena:** Synchronized `3×2` 3D inspection of `<21 µm` zero-root-registered ex-vivo optical ground truth alongside all five reconstructed surfaces with `±250 µm` (`±1.0 CBCT Voxel`) signed radial error heatmaps and axial cross-section slicing.
 - **Tab 3 — Drag-and-Drop Binary `.STL` Inspector:** Inspect any binary `.STL` file from [`samples_stl/`](./samples_stl/) directly in WebGL.
 
